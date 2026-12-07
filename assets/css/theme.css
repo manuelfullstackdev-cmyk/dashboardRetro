@@ -836,6 +836,7 @@ svg {
 .dock-link {
   display: flex;
   width: 100%;
+  min-height: 24px;
   align-items: center;
   justify-content: space-between;
   gap: 0.3em;

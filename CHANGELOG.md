@@ -9,15 +9,28 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Añadido
 
 - Validación runtime del sobre `{ data, meta }` y de las entidades del modo live; `GQ_CONTRACT_INVALID` (502) cuando el backend no cumple el contrato.
-- Tests de estado, filtros, paginación, persistencia, límite de stock, sobre live y errores de API (29 pruebas en total).
+- Tests de estado, filtros, paginación, persistencia, límite de stock, sobre live, timeout y errores de API (34 pruebas en total).
 - ESLint con flat config, script `lint` y ejecución en CI.
 - QA de navegador en CI y comprobación de que `dist/` coincide con las fuentes.
 - Texto de autor/contacto en el README y guía de reporte privado en `SECURITY.md`.
+- Timeout configurable en modo live con reintento único de GET y `GQ_TIMEOUT` (504).
+- Type guards estrictos para productos, clientes, pedidos, dashboard, reportes e historial, incluidas estructuras anidadas y rangos.
+- `docs/openapi.yaml` documenta `securitySchemes`, la respuesta 502 `GQ_CONTRACT_INVALID` y sincroniza su versión con la app.
+- Auditoría `scripts/a11y.mjs` con axe-core WCAG 2.2 A/AA en CI.
+- Check `encoding:check` contra mojibake y verificación de versión en README, handoff y OpenAPI.
+- Sección de rebranding y despliegue en el README.
 
 ### Corregido
 
+- Mojibake en las etiquetas accesibles de los gráficos (`género`, `distribución`, `día`, `línea`).
+- El skip link apunta a `#view`, mueve el foco, no altera la ruta hash y `main#view` es focusable con anillo visible.
+- El botón del carrito del dock usa su texto visible como nombre accesible; plural correcto en dock, FAB, titlebar y resumen.
+- Un SKU o correo duplicado ya no bloquea el formulario después de corregir el valor.
 - El carrito ya no permite superar el stock disponible ni 99 unidades de un producto con menos existencias.
 - El checkout mock rechaza cantidades inválidas, productos desconocidos y stock insuficiente.
+- El checkout demo inserta el pedido en `state.orders`, descuenta stock y refresca la vista.
+- Los IDs de producto y archivo se escapan también en atributos HTML.
+- Los botones de ventana y enlaces del dock cumplen el objetivo táctil mínimo de 24×24 px.
 - El `dist/` commiteado se regeneró para eliminar la deriva respecto a `src/`.
 
 ## [1.1.0] - 2026-12-07

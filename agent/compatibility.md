@@ -13,7 +13,7 @@
 
 - Node.js 20.19+.
 - npm 10+.
-- Chrome/Edge para `npm run shots` y `npm run qa` (Puppeteer Core).
+- Chrome/Edge para `npm run shots`, `npm run qa` y `npm run a11y` (Puppeteer Core).
 - No requiere backend para la demo.
 
 ## Contexto mínimo recomendado
@@ -28,11 +28,12 @@ Evita cargar todas las capturas en el contexto; usa `docs/quality.md` como índi
 
 ## Herramientas
 
-- `npm run check` es la puerta de calidad.
+- `npm run check` es la puerta de calidad (incluye `encoding:check`).
 - `npm run qa` requiere servidor (`npm run dev`).
+- `npm run a11y` requiere servidor y ejecuta axe-core WCAG 2.2 A/AA.
 - `npm run shots` genera capturas y métricas.
 - `npm run package` genera el ZIP.
-- `design_fidelity_check` se puede invocar con una referencia de `refs/`; el proyecto no expone un servidor al tool, así que la comparación visual se hace con las capturas de `docs/screenshots/`.
+- `design_fidelity_check` se puede invocar con una referencia de `refs/`, pero no tiene acceso al workspace ni a una captura renderizada propia: devuelve listas vacías o falsos negativos. Úsalo como apoyo visual y valida siempre con `npm run qa`, `npm run a11y`, `npm run shots` y `npm run encoding:check`.
 
 ## Convenciones para modelos
 

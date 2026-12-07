@@ -24,7 +24,7 @@ El código se puede usar, modificar, distribuir y vender conservando el aviso de
 
 ## 3. Herramientas de desarrollo
 
-TypeScript (Apache-2.0), Puppeteer Core (Apache-2.0), fflate (MIT) y Node.js (MIT) se usan solo para compilar, probar, capturar y empaquetar. No forman parte del runtime servido.
+TypeScript (Apache-2.0), Puppeteer Core (Apache-2.0), axe-core (MPL-2.0), fflate (MIT) y Node.js (MIT) se usan solo para compilar, probar, capturar y empaquetar. No forman parte del runtime servido. La licencia MPL-2.0 de `axe-core` se limita a esa dependencia de desarrollo.
 
 ## 4. Marcas y contenido de juegos
 

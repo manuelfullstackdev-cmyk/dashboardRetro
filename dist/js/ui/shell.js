@@ -1,6 +1,6 @@
 import { CATEGORIES } from '../domain.js';
 import { categoryCounts, cartCount, cartTotal, clientRows, inventoryRows, routeLabel, state, storeProducts } from '../state.js';
-import { escapeHtml, formatMoney, formatNumber, formatPercent } from '../utils.js';
+import { articleCountLabel, escapeHtml, formatMoney, formatNumber, formatPercent } from '../utils.js';
 import { icon } from './icons.js';
 const NAV_ITEMS = [
     { route: 'dashboard', label: 'Dashboard', icon: 'grid' },
@@ -36,7 +36,7 @@ export function renderTitlebar(route) {
            <button type="button" class="win-btn win-btn--red" data-action="power" aria-label="${state.powered ? 'Apagar el monitor' : 'Encender el monitor'}" aria-pressed="${state.powered}" title="Encender / apagar CRT">
              ${icon('power')}
            </button>`}
-      <button type="button" class="icon-btn icon-btn--dark mobile-only" data-action="open-cart" aria-label="Abrir carrito (${cartBadge} artículos)" title="Carrito">
+      <button type="button" class="icon-btn icon-btn--dark mobile-only" data-action="open-cart" aria-label="Abrir carrito${cartBadge > 0 ? `, ${articleCountLabel(cartBadge)}` : ''}" title="Carrito">
         ${icon('cart')}${cartBadge > 0 ? `<span class="icon-btn__badge">${cartBadge}</span>` : ''}
       </button>
       <div class="dropdown">
@@ -180,10 +180,11 @@ function clientFilters() {
 }
 function cartMarkup() {
     const count = cartCount();
-    return `<button type="button" class="dock-cart" data-action="open-cart" aria-label="Abrir carrito, ${count} artículos, total ${formatMoney(cartTotal())}">
+    return `<button type="button" class="dock-cart" data-action="open-cart">
+    <span class="sr-only">Abrir carrito, </span>
     ${icon('cart')}
     <span class="dock-cart__title">CARRITO</span>
-    <span class="dock-cart__meta">${count} artículo${count === 1 ? '' : 's'} · <strong>${formatMoney(cartTotal())}</strong></span>
+    <span class="dock-cart__meta">${articleCountLabel(count)} · <strong>${formatMoney(cartTotal())}</strong></span>
   </button>`;
 }
 export function renderDock(route, variant = 'monitor') {
@@ -294,10 +295,8 @@ export function closeModal() {
     instance?.hide();
 }
 export function focusModalFirstField() {
-    window.setTimeout(() => {
-        const modal = document.getElementById('appModal');
-        const field = modal?.querySelector('input, select, textarea');
-        field?.focus();
-    }, 220);
+    const modal = document.getElementById('appModal');
+    const field = modal?.querySelector('input, select, textarea');
+    field?.focus();
 }
 //# sourceMappingURL=shell.js.map

@@ -3,7 +3,7 @@ import { escapeHtml, formatDate, formatMoney, loyaltyClass } from '../utils.js';
 import { icon } from '../ui/icons.js';
 function clientRow(client) {
     const selected = state.clientsView.selectedId === client.id;
-    return `<tr tabindex="0" data-select-client="${client.id}" aria-selected="${selected}" class="${selected ? 'is-selected' : ''}">
+    return `<tr tabindex="0" data-select-client="${escapeHtml(String(client.id))}" aria-selected="${selected}" class="${selected ? 'is-selected' : ''}">
     <td data-label="ID" class="cell-id">${client.id}</td>
     <td data-label="Nombre de Usuario" class="cell-name">${escapeHtml(client.name)}${client.active ? '' : ' <span class="chip">inactivo</span>'}</td>
     <td data-label="Correo Electrónico" class="cell-email">${escapeHtml(client.email)}</td>

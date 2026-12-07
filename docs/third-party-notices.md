@@ -13,6 +13,7 @@ Resumen de avisos. El detalle legal está en [`../THIRD-PARTY-NOTICES.md`](../TH
 
 - TypeScript — Apache-2.0.
 - Puppeteer Core — Apache-2.0.
+- axe-core — MPL-2.0 (solo auditoría de accesibilidad; no se redistribuye en la app).
 - fflate — MIT.
 - Node.js — MIT.
 

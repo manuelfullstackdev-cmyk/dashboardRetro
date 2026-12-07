@@ -34,6 +34,7 @@ import {
 } from './state.js';
 import type { Client, CoverTheme, Genre, Platform, Product, RouteId } from './types.js';
 import {
+  articleCountLabel,
   clamp,
   csvDateStamp,
   downloadTextFile,
@@ -130,7 +131,7 @@ function renderViewContent(): string {
 function renderShell(options: { readonly focusView?: boolean } = {}): void {
   const isStore = state.route === 'store';
   app.innerHTML = `${renderTitlebar(state.route)}${isStore ? '' : renderNav(state.route)}
-    <main class="view view--${state.route}${state.loadState === 'error' ? ' view--error' : ''}" id="view" tabindex="-1">
+    <main class="view view--${state.route}${state.loadState === 'error' ? ' view--error' : ''}" id="view" tabindex="0">
       ${renderViewContent()}
     </main>
     <p class="route-announcer" id="routeAnnouncer" aria-live="polite"></p>`;
@@ -193,7 +194,8 @@ function syncKnobVisuals(): void {
 function updateCartBadges(): void {
   const count = cartCount();
   cartFabCount.textContent = String(count);
-  cartFabElement.setAttribute('aria-label', `Abrir carrito, ${count} artículos`);
+  const fabCountLabel = document.getElementById('cartFabCountLabel');
+  if (fabCountLabel) fabCountLabel.textContent = ` ${articleCountLabel(count)}`;
   cartFabElement.classList.toggle('is-empty', count === 0);
 
   app.querySelectorAll<HTMLElement>('.titlebar [data-action="open-cart"]').forEach((titleCart) => {
@@ -205,7 +207,7 @@ function updateCartBadges(): void {
         titleCart.appendChild(badge);
       }
       badge.textContent = String(count);
-      titleCart.setAttribute('aria-label', `Abrir carrito (${count} artículos)`);
+      titleCart.setAttribute('aria-label', `Abrir carrito, ${articleCountLabel(count)}`);
     } else {
       badge?.remove();
       titleCart.setAttribute('aria-label', 'Abrir carrito');
@@ -372,16 +374,16 @@ function cartMarkup(): string {
           </div>
           <div class="cart-line__price">${formatMoney(line.lineTotal)}</div>
           <div class="cart-line__controls">
-            <button type="button" class="qty-btn" data-action="cart-dec" data-id="${line.product.id}" aria-label="Quitar una unidad de ${escapeHtml(line.product.title)}">−</button>
+            <button type="button" class="qty-btn" data-action="cart-dec" data-id="${escapeHtml(line.product.id)}" aria-label="Quitar una unidad de ${escapeHtml(line.product.title)}">−</button>
             <span class="cart-line__qty" aria-live="polite">${line.qty}</span>
-            <button type="button" class="qty-btn" data-action="cart-inc" data-id="${line.product.id}" aria-label="Añadir una unidad de ${escapeHtml(line.product.title)}">+</button>
-            <button type="button" class="cart-line__remove" data-action="cart-remove" data-id="${line.product.id}">Quitar</button>
+            <button type="button" class="qty-btn" data-action="cart-inc" data-id="${escapeHtml(line.product.id)}" aria-label="Añadir una unidad de ${escapeHtml(line.product.title)}">+</button>
+            <button type="button" class="cart-line__remove" data-action="cart-remove" data-id="${escapeHtml(line.product.id)}">Quitar</button>
           </div>
         </li>`
       )
       .join('')}
   </ul>
-  <div class="cart-summary"><span>${cartCount()} artículos</span><strong>${formatMoney(cartTotal())}</strong></div>`;
+  <div class="cart-summary"><span>${articleCountLabel(cartCount())}</span><strong>${formatMoney(cartTotal())}</strong></div>`;
 }
 
 function openCart(): void {
@@ -429,10 +431,18 @@ async function checkout(): Promise<void> {
   }
   try {
     const result = await createOrder({ lines: state.cart, customer: 'Operador Demo' });
+    const purchased = [...state.cart];
+    // Cierra el flujo demo: el pedido entra en el estado y el stock se descuenta.
+    state.products = state.products.map((product) => {
+      const line = purchased.find((item) => item.productId === product.id);
+      return line ? { ...product, stock: Math.max(0, product.stock - line.qty) } : product;
+    });
+    state.orders = [result.data, ...state.orders];
     clearCart();
     closeModal();
     openModalKind = null;
-    updateCartUi();
+    updateCartBadges();
+    renderAfterDataChange();
     showToast('Pedido confirmado', `#${result.data.id} · ${formatMoney(result.data.amount)} pagado.`, 'success');
   } catch (error) {
     const message = error instanceof ApiError ? error.message : 'No se pudo completar el pago demo.';
@@ -559,6 +569,10 @@ function openProductModal(product?: Product): void {
 }
 
 function saveProduct(form: HTMLFormElement): void {
+  // Un setCustomValidity de un intento anterior bloquearía checkValidity() incluso
+  // después de corregir el SKU. Se limpia antes de validar y se revalida al final.
+  const skuField = form.querySelector<HTMLInputElement>('input[name="sku"]');
+  skuField?.setCustomValidity('');
   form.classList.add('was-validated');
   if (!form.checkValidity()) {
     form.querySelector<HTMLElement>(':invalid')?.focus();
@@ -588,7 +602,6 @@ function saveProduct(form: HTMLFormElement): void {
   }
 
   const duplicate = state.products.find((item) => item.sku === sku && item.id !== id);
-  const skuField = form.querySelector<HTMLInputElement>('input[name="sku"]');
   if (duplicate) {
     skuField?.setCustomValidity('Este SKU ya existe.');
     skuField?.reportValidity();
@@ -684,6 +697,8 @@ function openClientModal(client?: Client): void {
 }
 
 function saveClient(form: HTMLFormElement): void {
+  const emailField = form.querySelector<HTMLInputElement>('input[name="email"]');
+  emailField?.setCustomValidity('');
   form.classList.add('was-validated');
   if (!form.checkValidity()) {
     form.querySelector<HTMLElement>(':invalid')?.focus();
@@ -699,7 +714,6 @@ function saveClient(form: HTMLFormElement): void {
   const active = form.querySelector<HTMLInputElement>('input[name="active"]')?.checked ?? true;
 
   const duplicate = state.clients.find((client) => client.email.toLowerCase() === email && client.id !== id);
-  const emailField = form.querySelector<HTMLInputElement>('input[name="email"]');
   if (duplicate) {
     emailField?.setCustomValidity('Ya existe un cliente con este correo.');
     emailField?.reportValidity();
@@ -1147,6 +1161,11 @@ function onDocumentChange(event: Event): void {
 
 function onDocumentInput(event: Event): void {
   const target = event.target;
+  if (target instanceof HTMLInputElement && (target.name === 'sku' || target.name === 'email')) {
+    // Al editar se retira el error de duplicado; saveProduct/saveClient lo
+    // vuelven a comprobar contra el estado actual antes de guardar.
+    target.setCustomValidity('');
+  }
   if (!(target instanceof HTMLInputElement) || target.id !== 'storeSearch') return;
   state.search = target.value;
   const grid = document.getElementById('store-grid');
@@ -1303,6 +1322,13 @@ function bindEvents(): void {
   document.addEventListener('pointercancel', onPointerUp);
   window.addEventListener('hashchange', handleRouteChange);
 
+  // El skip link no debe cambiar el hash: el router usa hash y "#view" se
+  // interpretaría como una ruta. Movemos el foco al contenido de forma explícita.
+  document.querySelector<HTMLAnchorElement>('.skip-link')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    focusMainContent();
+  });
+
   modalElement.addEventListener('hidden.bs.modal', () => {
     openModalKind = null;
   });
@@ -1315,6 +1341,13 @@ function bindEvents(): void {
   });
 
   standbyElement.addEventListener('click', () => togglePower(true));
+}
+
+function focusMainContent(): void {
+  const view = document.getElementById('view');
+  const target: HTMLElement = view ?? app;
+  target.focus({ preventScroll: true });
+  if (view) view.scrollTo({ top: 0 });
 }
 
 /* -------------------------------------------------------------------------

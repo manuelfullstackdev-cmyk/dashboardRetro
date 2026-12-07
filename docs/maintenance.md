@@ -3,7 +3,7 @@
 ## 1. Versionado
 
 - Semver: `MAJOR.MINOR.PATCH`.
-- La versión debe coincidir en `package.json`, `package-lock.json`, `src/ts/version.ts` y `CHANGELOG.md`.
+- La versión debe coincidir en `package.json`, `package-lock.json`, `src/ts/version.ts`, `CHANGELOG.md`, el badge de `README.md`, `docs/handoff.md` y `docs/openapi.yaml`.
 - `npm run docs:check` falla si hay desincronización.
 - Cambios visuales que no rompen contrato: `MINOR`.
 - Cambios de API o de estructura de datos: `MAJOR`.
@@ -13,7 +13,7 @@
 
 1. Actualiza la versión y el changelog.
 2. Ejecuta `npm run check`.
-3. Levanta `npm run dev` y ejecuta `npm run shots` y `npm run qa`.
+3. Levanta `npm run dev` y ejecuta `npm run shots`, `npm run qa` y `npm run a11y`.
 4. Revisa las capturas finales y cópialas a `docs/screenshots/`.
 5. Ejecuta `npm run package` y publica el ZIP + SHA-256.
 6. Etiqueta el commit con `vX.Y.Z`.
@@ -62,12 +62,12 @@ No se aceptan dependencias de UI adicionales sin justificar el impacto en peso, 
 - Ventana de soporte: la versión `1.x` se mantiene hasta la siguiente `MAJOR`.
 - Issues: usa la plantilla de bug con vista, viewport, navegador y captura.
 - Cambios de diseño: adjunta referencia y captura actual; respeta los tokens y breakpoints.
-- No se aceptan cambios que rompan `npm run check`, `npm run qa` o la accesibilidad básica.
+- No se aceptan cambios que rompan `npm run check`, `npm run qa`, `npm run a11y` o la accesibilidad básica.
 
 ## 9. Checklist de mantenimiento trimestral
 
 - [ ] Revisar dependencias y licencias.
-- [ ] Ejecutar `npm run check`, `npm run qa`, `npm run shots`.
+- [ ] Ejecutar `npm run check`, `npm run qa`, `npm run a11y`, `npm run shots`.
 - [ ] Revisar capturas y contraste.
 - [ ] Comprobar enlaces de documentación.
 - [ ] Verificar que los escenarios mock siguen funcionando.

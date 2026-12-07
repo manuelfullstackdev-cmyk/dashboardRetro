@@ -98,6 +98,27 @@ for (const doc of ['docs/customization.md', 'docs/integration.md', 'docs/compone
   if (!readme.includes(doc)) errors.push(`README.md no enlaza ${doc}`);
 }
 
+const readmeRelease = /Release-v([0-9]+\.[0-9]+\.[0-9]+)/.exec(readme)?.[1];
+if (readmeRelease !== pkg.version) {
+  errors.push(`El badge Release de README.md (${readmeRelease ?? 'ausente'}) no coincide con package.json (${pkg.version}).`);
+}
+
+const handoff = readFileSync(join(root, 'docs/handoff.md'), 'utf8');
+const handoffVersion = /Versión:\s*\*\*([0-9]+\.[0-9]+\.[0-9]+)\*\*/.exec(handoff)?.[1];
+if (handoffVersion !== pkg.version) {
+  errors.push(`docs/handoff.md declara ${handoffVersion ?? 'una versión ausente'} y package.json ${pkg.version}.`);
+}
+if (!handoff.includes(`game-quest-store-dashboard-${pkg.version}.zip`)) {
+  errors.push(`docs/handoff.md no menciona game-quest-store-dashboard-${pkg.version}.zip.`);
+}
+
+const openapi = readFileSync(join(root, 'docs/openapi.yaml'), 'utf8');
+const openapiHead = openapi.split(/\r?\n/).slice(0, 12).join('\n');
+const openapiVersion = /^ {2}version:\s*([0-9]+\.[0-9]+\.[0-9]+)/m.exec(openapiHead)?.[1];
+if (openapiVersion !== pkg.version) {
+  errors.push(`docs/openapi.yaml declara la versión ${openapiVersion ?? 'ausente'} y package.json ${pkg.version}.`);
+}
+
 const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
 if (lock.packages?.['']?.version !== pkg.version) {
   errors.push('package-lock.json no está sincronizado con package.json.');

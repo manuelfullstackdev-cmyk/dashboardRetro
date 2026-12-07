@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Game Quest Store API
-  version: 1.0.0
+  version: 1.2.0
   description: |
     Contrato de la API para el dashboard retro Game Quest Store.
     La demo funciona con datos mock; este documento describe el modo live.
@@ -17,6 +17,9 @@ servers:
     description: API de ejemplo
   - url: /api
     description: Mismo origen
+security:
+  - demoSession: []
+  - {}
 tags:
   - name: Catalog
     description: Productos y disponibilidad
@@ -89,6 +92,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
   /clients:
     get:
       tags: [Clients]
@@ -136,6 +141,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
   /orders:
     get:
       tags: [Orders]
@@ -154,6 +161,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
     post:
       tags: [Orders]
       summary: Crea un pedido demo
@@ -179,6 +188,8 @@ paths:
           $ref: '#/components/responses/Unprocessable'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
   /dashboard:
     get:
       tags: [Analytics]
@@ -197,6 +208,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
   /reports:
     get:
       tags: [Analytics]
@@ -215,6 +228,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
   /inventory/history:
     get:
       tags: [Inventory]
@@ -236,7 +251,17 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ContractInvalid'
 components:
+  securitySchemes:
+    demoSession:
+      type: apiKey
+      in: cookie
+      name: gq_session
+      description: |
+        Sesión opcional del operador demo. La demo pública funciona sin cookie;
+        en producción el backend valida la cookie y devuelve 401 si caduca.
   responses:
     BadRequest:
       description: Solicitud inválida
@@ -264,6 +289,15 @@ components:
             $ref: '#/components/schemas/Error'
     ServerError:
       description: Error interno
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ContractInvalid:
+      description: |
+        La respuesta del backend no cumple el contrato (sobre `{ data, meta }`,
+        entidades o tipos). El cliente la rechaza con `GQ_CONTRACT_INVALID`
+        y estado 502 en lugar de renderizar datos incompletos.
       content:
         application/json:
           schema:

@@ -35,6 +35,9 @@ jobs:
       - name: Documentation
         run: npm run docs:check
 
+      - name: Encoding
+        run: npm run encoding:check
+
       - name: Tests
         run: npm test
 
@@ -50,6 +53,7 @@ jobs:
             sleep 1
           done
           npm run qa
+          npm run a11y
           kill "$(cat /tmp/game-quest-dev.pid)" || true
 
       - name: Package handoff

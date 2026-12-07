@@ -18,9 +18,11 @@ npm run lint       # ESLint
 npm run build
 npm test
 npm run docs:check
-npm run check      # typecheck + lint + docs + tests
+npm run encoding:check # detecta mojibake
+npm run check      # typecheck + lint + encoding + docs + tests
 npm run shots      # requiere Chrome/Edge; genera shots/
 npm run qa         # smoke test funcional; requiere servidor en 4173
+npm run a11y       # axe-core WCAG 2.2 AA; requiere servidor en 4173
 npm run package    # ZIP de handoff
 ```
 
@@ -70,7 +72,7 @@ assets/css/responsive.css   kiosco, container queries y viewports
 4. Las vistas reciben el estado y devuelven HTML.
 5. Los eventos de `main.ts` mutan `state` y vuelven a renderizar la zona necesaria.
 
-Errores: `ApiError` con `status`, `code`, `message` y `details`. La UI los muestra con `renderErrorState` y un botón de reintento. No muestres stack traces ni detalles internos. El modo live valida el sobre `{ data, meta }` y las entidades con type guards; una respuesta fuera de contrato lanza `GQ_CONTRACT_INVALID` (502).
+Errores: `ApiError` con `status`, `code`, `message` y `details`. La UI los muestra con `renderErrorState` y un botón de reintento. No muestres stack traces ni detalles internos. El modo live valida el sobre `{ data, meta }` y las entidades con type guards estrictos (enums, rangos y estructuras anidadas); una respuesta fuera de contrato lanza `GQ_CONTRACT_INVALID` (502). Los GET live tienen timeout configurable (`timeout`, 8 s por defecto), se reintentan una vez y terminan en `GQ_TIMEOUT` (504); los POST no se reintentan.
 
 ## 6. Convenciones visuales
 
@@ -86,13 +88,27 @@ Errores: `ApiError` con `status`, `code`, `message` y `details`. La UI los muest
 
 - Cada vista tiene un `h1` (visible o `.sr-only`) y una jerarquía de encabezados coherente.
 - Botones icon-only llevan `aria-label` + `title`.
-- El foco es siempre visible (`:focus-visible`).
+- El foco es siempre visible (`:focus-visible`). El skip link apunta a `#view`, `main#view` tiene `tabindex="0"` y `.view:focus-visible` dibuja un anillo visible.
 - Las tablas tienen `caption`, `th scope="col"` y `data-label` en celdas para el modo tarjeta.
 - Las filas seleccionables son `tabindex="0"` y responden a Enter/Espacio.
 - Los sliders (brillo/contraste) tienen `role="slider"`, `aria-valuemin/max/now` y flechas/Home/End.
-- El carrito y los filtros tienen nombres accesibles y estado (`aria-current`, `aria-expanded`, `aria-pressed`).
+- El carrito y los filtros tienen nombres accesibles y estado (`aria-current`, `aria-expanded`, `aria-pressed`). El nombre accesible del botón del dock debe contener su texto visible; no lo sobreescribas con un `aria-label` que oculte el contador.
+- Cualquier cantidad usa `articleCountLabel()` para el plural (`1 artículo` / `N artículos`), también en dock, FAB, titlebar y resumen del carrito.
+- Los formularios limpian `setCustomValidity()` al inicio de `saveProduct`/`saveClient` y en el evento `input` del campo; nunca dejes un error de duplicado pegado tras corregir el valor.
+- Los objetivos táctiles miden al menos 24×24 px (WCAG 2.2 `target-size`).
 - No introduzcas texto principal con contraste inferior a 4.5:1.
 - Los cambios importantes se anuncian con `aria-live` o toast.
+
+### Regresiones prohibidas
+
+Estas ya se corrigieron y tienen cobertura automática; no las reintroduzcas:
+
+1. **Mojibake** en textos visibles o `aria-label` (vocales acentuadas partidas en dos caracteres). `npm run encoding:check` falla y `tests/render.test.mjs` comprueba los acentos de los gráficos.
+2. **Skip link roto**: el `href` debe ser `#view`, el foco debe terminar en `main#view` y el hash de ruta no debe cambiar al activarlo.
+3. **Región con scroll no focusable**: `main#view` mantiene `tabindex="0"`; axe no debe reportar `scrollable-region-focusable`.
+4. **Nombre accesible del carrito**: debe coincidir con el texto visible y usar el plural correcto; axe no debe reportar `label-content-name-mismatch`.
+5. **Duplicados pegados**: SKU o correo duplicado se valida de nuevo tras editar el campo y el guardado funciona.
+6. **IDs sin escapar** en atributos (`data-id`, `data-select-inventory`, `data-select-client`, `data-product-id`): usa `escapeHtml` también en valores de atributo.
 
 ## 8. Pruebas antes de entregar
 
@@ -100,9 +116,10 @@ Errores: `ApiError` con `status`, `code`, `message` y `details`. La UI los muest
 npm run check
 npm run shots
 npm run qa
+npm run a11y
 ```
 
-`shots` debe terminar con 0 viewports con desbordamiento. `qa` debe terminar con 0 fallos y 0 errores de consola. Revisa visualmente al menos 1366×768, 768×1024 y 390×844. CI ejecuta typecheck, lint, docs, tests, QA de navegador y `git diff --exit-code -- dist`.
+`shots` debe terminar con 0 viewports con desbordamiento. `qa` debe terminar con 0 fallos y 0 errores de consola. `a11y` debe terminar con 0 violaciones WCAG 2.2 A/AA y con el skip link funcional. Revisa visualmente al menos 1366×768, 768×1024 y 390×844. CI ejecuta typecheck, lint, encoding, docs, tests, QA de navegador, axe y `git diff --exit-code -- dist`.
 
 ## 9. Documentación
 
@@ -126,7 +143,7 @@ Si cambias comportamiento, actualiza el documento correspondiente:
 - No hay backend real; el modo live espera el contrato documentado.
 - El PDF de reportes es una simulación: se descarga un CSV equivalente.
 - Las portadas son arte original, no imágenes de los juegos reales.
-- El checkout no cobra: valida stock, crea un pedido demo y vacía el carrito; no descuenta stock ni inserta el pedido en `state.orders`.
+- El checkout no cobra: valida stock, crea un pedido demo, lo inserta en `state.orders`, descuenta stock y vacía el carrito. El stock vive solo en memoria (no se persiste entre recargas).
 - El CRT apagado obliga a usar el standby o el botón POWER del dock; no hay persistencia del estado de encendido.
 - La escena está pensada para navegadores con container queries; en navegadores antiguos el layout degrada a una columna.
 
@@ -153,7 +170,8 @@ Una tarea está bien hecha si:
 
 1. `npm run check` pasa.
 2. `npm run qa` pasa sin errores de consola.
-3. No hay overflow horizontal en los cinco viewports.
-4. La tarea mantiene la estética CRT y la paleta.
-5. Se actualizó la documentación afectada y el changelog si cambia la versión.
-6. No se importó el mock desde la UI ni se añadieron datos hardcodeados en las vistas.
+3. `npm run a11y` pasa sin violaciones WCAG 2.2 A/AA.
+4. No hay overflow horizontal en los cinco viewports.
+5. La tarea mantiene la estética CRT y la paleta.
+6. Se actualizó la documentación afectada y el changelog si cambia la versión.
+7. No se importó el mock desde la UI ni se añadieron datos hardcodeados en las vistas.

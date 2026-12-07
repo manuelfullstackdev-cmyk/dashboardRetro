@@ -137,8 +137,8 @@
   justify-content: center;
   width: 2.75cqw;
   height: 2.75cqw;
-  min-width: 20px;
-  min-height: 20px;
+  min-width: 24px;
+  min-height: 24px;
   padding: 0;
   border: 1px solid #1a1126;
   border-radius: 2px;
@@ -339,7 +339,10 @@
 .view::-webkit-scrollbar { width: 6px; }
 .view::-webkit-scrollbar-track { background: #120f23; }
 .view::-webkit-scrollbar-thumb { background: #5d4e80; border: 1px solid #120f23; }
-.view:focus { outline: 0; }
+.view:focus-visible {
+  outline: 2px solid var(--gq-gold-bright);
+  outline-offset: -3px;
+}
 
 .view--store { padding-top: 1cqw; }
 

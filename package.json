@@ -15,9 +15,11 @@
     "lint": "eslint .",
     "test": "npm run build && node tests/utils.test.mjs && node tests/domain.test.mjs && node tests/render.test.mjs && node tests/state.test.mjs && node tests/api.test.mjs",
     "docs:check": "node scripts/check-docs.mjs",
-    "check": "npm run typecheck && npm run lint && npm run docs:check && npm test",
+    "encoding:check": "node scripts/check-encoding.mjs",
+    "check": "npm run typecheck && npm run lint && npm run encoding:check && npm run docs:check && npm test",
     "shots": "node scripts/screenshots.mjs",
     "qa": "node scripts/qa.mjs",
+    "a11y": "node scripts/a11y.mjs",
     "check:live": "node scripts/check-live.mjs",
     "package": "node scripts/package.mjs"
   },
@@ -32,6 +34,7 @@
   "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "fflate": "^0.8.4",
     "globals": "^15.15.0",

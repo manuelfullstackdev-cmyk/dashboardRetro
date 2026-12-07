@@ -49,6 +49,15 @@ test('los gráficos generan SVG accesible y no vacío', () => {
   assert.match(bars, /linearGradient/);
 });
 
+test('los textos accesibles de los gráficos conservan sus acentos', () => {
+  const pie = pieChart([{ label: 'A', value: 100, color: '#f2bf63' }], 'acentosPie');
+  assert.match(pie, /Distribución de ventas por juego/);
+  assert.doesNotMatch(pie, /Ã|Â/);
+
+  const empty = pieChart([], 'acentosVacio');
+  assert.match(empty, /Sin datos de género/);
+});
+
 test('el teclado y el elfo generan markup decorativo', () => {
   const keyboard = keyboardMarkup();
   assert.ok((keyboard.match(/kb-key/g) ?? []).length > 70);

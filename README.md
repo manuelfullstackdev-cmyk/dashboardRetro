@@ -2,6 +2,8 @@
 
 [![Demo en vivo](https://img.shields.io/badge/DEMO-EN%20VIVO-58e1d1?style=flat-square)](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)
 [![CI](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml)
+[![Live Check](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/live.yml/badge.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/live.yml)
+[![Node](https://img.shields.io/badge/Node-%E2%89%A520.19-63ea87?style=flat-square)](.nvmrc)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f4c97e.svg)](LICENSE)
 [![Release](https://img.shields.io/badge/Release-v1.2.0-f4c97e.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/releases/tag/v1.2.0)
 
@@ -153,15 +155,36 @@ No hay framework de UI adicional: Bootstrap 5 aporta grid, modales, offcanvas, d
 | `npm run build` | Compila TypeScript a `dist/js` |
 | `npm run typecheck` | Comprueba tipos sin emitir |
 | `npm run lint` | ESLint sobre fuentes, scripts y tests |
-| `npm test` | Build + 29 pruebas de `node:test` |
-| `npm run check` | Typecheck + lint + docs + tests |
+| `npm test` | Build + 34 pruebas de `node:test` |
+| `npm run check` | Typecheck + lint + encoding + docs + tests |
 | `npm run docs:check` | Verifica enlaces, versión y archivos obligatorios |
+| `npm run encoding:check` | Detecta mojibake en fuentes, estilos y documentación |
 | `npm run shots` | Capturas de 5 viewports y auditoría de overflow |
 | `npm run qa` | Smoke test funcional con Puppeteer |
+| `npm run a11y` | Auditoría axe-core WCAG 2.2 A/AA con Puppeteer |
 | `npm run check:live` | Verifica Pages, OG image, 404 y release (URL publicada) |
 | `npm run package` | Genera el ZIP de handoff en `dist/` |
 
-La release se publica automáticamente al subir un tag `v*`; el workflow `.github/workflows/release.yml` ejecuta build, tests, empaquetado y adjunta el ZIP + `.sha256` al release. El workflow **CI** ejecuta además lint, QA de navegador y una comprobación de que `dist/` coincide con las fuentes.
+La release se publica automáticamente al subir un tag `v*`; el workflow `.github/workflows/release.yml` ejecuta build, tests, empaquetado y adjunta el ZIP + `.sha256` al release. El workflow **CI** ejecuta además lint, encoding, QA de navegador, axe y una comprobación de que `dist/` coincide con las fuentes.
+
+## Rebranding y despliegue
+
+La base path vive en un único sitio (`scripts/serve.mjs` la recibe por `BASE_PATH`, y `LIVE_URL`/`BASE_URL` permiten probarla), pero la URL pública de GitHub Pages está hardcodeada en los metadatos y la documentación. Para rebautizar el proyecto cambia exactamente estos puntos:
+
+| Archivo | Qué contiene |
+| --- | --- |
+| `index.html` | `canonical`, `og:url`, `og:image`, `twitter:image` y `<title>` |
+| `404.html` | Enlace de vuelta a la demo (si se personaliza) |
+| `robots.txt` | `Sitemap:` absoluto |
+| `sitemap.xml` | `<loc>` absoluto |
+| `README.md` | Badges, demo, 404 y enlaces de release/autor |
+| `scripts/check-live.mjs` | `LIVE_URL` por defecto y `RELEASE_TAG` |
+| `.github/workflows/live.yml` y `release.yml` | URLs y rutas de Pages/Release |
+| `package.json` | `name`, `description` y metadatos |
+| `assets/img/og-image.jpg` y `assets/img/favicon.svg` | Marca social y favicon |
+| `docs/handoff.md`, `docs/quality.md` | Referencias a la URL publicada |
+
+Si cambias la base path, verifica con `BASE_URL=http://127.0.0.1:4173/` y `BASE_PATH=/nueva-ruta npm run dev`, y actualiza también `LIVE_URL` al comprobar la demo.
 
 ## Autor
 
@@ -169,7 +192,7 @@ La release se publica automáticamente al subir un tag `v*`; el workflow `.githu
 
 ## Accesibilidad
 
-Incluye skip link, jerarquía de encabezados, `aria-current` en navegación, etiquetas en formularios, `aria-live` para toasts y contadores, tablas con `caption`/`scope`, navegación por teclado en filas y sliders, foco visible, soporte de `prefers-reduced-motion` y contraste alto en texto principal. Detalle y limitaciones en [`docs/accessibility.md`](docs/accessibility.md).
+Incluye skip link funcional hacia `main#view`, jerarquía de encabezados, `aria-current` en navegación, etiquetas en formularios, `aria-live` para toasts y contadores, tablas con `caption`/`scope`, navegación por teclado en filas y sliders, foco visible, objetivos táctiles de 24×24 px, soporte de `prefers-reduced-motion` y contraste alto en texto principal. `npm run a11y` ejecuta axe-core WCAG 2.2 A/AA en CI. Detalle y limitaciones en [`docs/accessibility.md`](docs/accessibility.md).
 
 ## Documentación
 

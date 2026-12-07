@@ -16,7 +16,7 @@ DSH, Claude Code, Cursor, Copilot Chat y Codex CLI. Requisitos: Node.js 20.19+, 
 
 ## Herramientas
 
-`npm run check`, `npm run qa`, `npm run shots`, `npm run package`. La app no está conectada al servidor de `design_fidelity_check`; usa las capturas locales.
+`npm run check`, `npm run qa`, `npm run a11y`, `npm run shots`, `npm run package`. `design_fidelity_check` no accede al workspace ni a una captura renderizada propia, así que sus listas de documentación/TypeScript pueden dar falsos negativos; la evidencia válida son `qa`, `a11y`, `shots` y `encoding:check`.
 
 ## Limitaciones
 

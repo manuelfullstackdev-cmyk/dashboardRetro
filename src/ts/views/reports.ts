@@ -104,7 +104,7 @@ export function renderReports(): string {
                         <div class="report-item__date">${escapeHtml(file.period)} · ${file.rows} filas</div>
                       </div>
                       <span class="report-item__format">${file.format}</span>
-                      <button type="button" class="btn-pixel btn-pixel--sm" data-action="download-report" data-id="${file.id}" aria-label="Descargar ${escapeHtml(file.name)} en ${file.format}">
+                      <button type="button" class="btn-pixel btn-pixel--sm" data-action="download-report" data-id="${escapeHtml(file.id)}" aria-label="Descargar ${escapeHtml(file.name)} en ${file.format}">
                         ${icon('download')}
                       </button>
                     </li>`

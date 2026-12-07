@@ -10,7 +10,7 @@ Contrato formal: [`openapi.yaml`](openapi.yaml).
 
 1. `window.__GQ_CONFIG__` si existe antes de cargar el módulo.
 2. `?scenario=` de la URL.
-3. Valores por defecto (`useMock: true`, `baseUrl: '/api'`, latencia 220 ms).
+3. Valores por defecto (`useMock: true`, `baseUrl: '/api'`, latencia 220 ms, timeout 8000 ms).
 
 ```html
 <script>
@@ -18,11 +18,14 @@ Contrato formal: [`openapi.yaml`](openapi.yaml).
     useMock: false,
     baseUrl: 'https://api.midominio.com',
     latency: 220,
+    timeout: 8000,
     scenario: 'default'
   };
 </script>
 <script type="module" src="dist/js/main.js"></script>
 ```
+
+`timeout` es el máximo por petición live. Al agotarse, los `GET` se reintentan una vez y después lanzan `GQ_TIMEOUT` (504). Los `POST` no se reintentan para no duplicar pedidos; un fallo de red se normaliza como `GQ_NETWORK` (0).
 
 `scenario` acepta `default`, `empty`, `slow`, `error` y `unauthorized`. Los escenarios solo aplican al modo mock.
 
@@ -68,6 +71,8 @@ Todas las respuestas tienen la misma forma:
 
 La UI usa `ApiError` (`status`, `code`, `message`, `details`) y muestra un panel de error con reintento. No se muestran stack traces. El cliente live valida el sobre y las entidades antes de entregarlos a la UI; si no coinciden con el contrato lanza `GQ_CONTRACT_INVALID` con estado `502`.
 
+La validación es estricta: `Product` exige id, SKU con patrón, título, precio entero positivo, plataforma/género/tema de portada dentro de los enums, tags, stock, logo con líneas/alineación/tono, año 1970–2100, rating 0–5, vendidos y `storeVisible`. `Client`, `Order`, `HistoryEvent`, `DashboardData` (incluidos `kpis`, `adminKpis`, `recentOrders`, `weeklySales`, `alerts`), `ReportsData` y `Meta` se validan campo a campo, incluidas estructuras anidadas y rangos. Un backend que omita `tags`, `logo`, `kpis` o un mes de reportes no pasa el guard.
+
 ### Códigos
 
 | Código | Cuándo |
@@ -80,6 +85,7 @@ La UI usa `ApiError` (`status`, `code`, `message`, `details`) y muestra un panel
 | `422` | Regla de negocio (carrito vacío, stock) |
 | `500` | Error del servidor |
 | `502` | Respuesta fuera del contrato (`GQ_CONTRACT_INVALID`) |
+| `504` | Timeout de la API (`GQ_TIMEOUT`), tras un reintento en GET |
 
 ## 3. Modelo de datos
 
@@ -136,6 +142,8 @@ curl -s -X POST "https://api.midominio.com/orders" \
 4. Verifica que `meta.total` y `meta.page` coinciden con la paginación real.
 5. Si el backend devuelve `401`, la app muestra el estado de sesión caducada.
 6. Si el backend devuelve `422`, el checkout muestra el mensaje del servidor.
+7. Si el backend tarda más de `timeout`, la app muestra `GQ_TIMEOUT` (504) tras reintentar el GET.
+8. El contrato declara `securitySchemes.demoSession` (cookie opcional) y la respuesta `502` en todas las operaciones; la demo pública funciona sin credenciales.
 
 No se requiere token en la demo. Para producción, añade autenticación en el backend y envía cookies o un header `Authorization` desde un wrapper de `fetch`; no guardes secretos en el frontend.
 

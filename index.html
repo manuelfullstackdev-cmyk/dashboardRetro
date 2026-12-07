@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
-  <a class="skip-link" href="#app">Saltar al contenido</a>
+  <a class="skip-link" href="#view">Saltar al contenido</a>
 
   <div class="room">
     <div class="stage" id="stage">
@@ -58,7 +58,7 @@
           <div class="monitor__face">
             <div class="monitor__screen-frame">
               <div class="screen" id="screen">
-                <div class="app" id="app">
+                <div class="app" id="app" tabindex="-1">
                   <div class="boot" role="status" aria-live="polite">
                     <span class="boot__brand">GAME QUEST</span>
                     <span class="boot__sub">CRT-OS 1.0</span>
@@ -66,10 +66,12 @@
                     <span class="boot__text">CARGANDO SISTEMA...</span>
                   </div>
                 </div>
-                <button type="button" class="cart-fab" id="cartFab" data-action="open-cart" aria-label="Abrir carrito">
+                <button type="button" class="cart-fab" id="cartFab" data-action="open-cart">
+                  <span class="sr-only">Abrir carrito, </span>
                   <span class="pixel-icon icon-cart" aria-hidden="true"></span>
                   <span class="cart-fab__label">CARRITO</span>
-                  <span class="cart-fab__count" id="cartFabCount">0</span>
+                  <span class="cart-fab__count" id="cartFabCount" aria-hidden="true">0</span>
+                  <span class="sr-only" id="cartFabCountLabel"> 0 artículos</span>
                 </button>
                 <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
                 <div class="osd" id="osd" aria-hidden="true"></div>

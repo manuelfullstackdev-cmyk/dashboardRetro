@@ -115,7 +115,7 @@ export function revenueLineChart(values: readonly number[], chartId: string): st
 }
 
 export function pieChart(slices: readonly PieSlice[], chartId: string): string {
-  if (slices.length === 0) return emptyChart('Sin datos de gÃ©nero');
+  if (slices.length === 0) return emptyChart('Sin datos de género');
   const size = 120;
   const cx = size / 2;
   const cy = size / 2;
@@ -148,7 +148,7 @@ export function pieChart(slices: readonly PieSlice[], chartId: string): string {
     }
     angle = end;
   });
-  return `<svg class="pie-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="DistribuciÃ³n de ventas por juego">
+  return `<svg class="pie-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="Distribución de ventas por juego">
     <defs>
       <filter id="${chartId}-shadow" x="-20%" y="-20%" width="140%" height="140%">
         <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#000" flood-opacity="0.5"/>
@@ -194,7 +194,7 @@ export function registrationsChart(points: readonly ChartPoint[], chartId: strin
       </g>`;
     })
     .join('');
-  return `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Nuevos registros por dÃ­a">
+  return `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Nuevos registros por día">
     <defs>
       <linearGradient id="${chartId}-reg" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#63f1cf"/>
@@ -245,7 +245,7 @@ export function weeklyStackedChart(series: readonly WeeklySale[], chartId: strin
       </g>`;
     })
     .join('');
-  return `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Ventas semanales en lÃ­nea, tienda y devoluciones">
+  return `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Ventas semanales en línea, tienda y devoluciones">
     <defs>
       <linearGradient id="${chartId}-online" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#62e7d4"/>

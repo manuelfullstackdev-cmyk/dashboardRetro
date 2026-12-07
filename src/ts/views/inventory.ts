@@ -18,7 +18,7 @@ function sortHeader(label: string, key: 'sku' | 'title' | 'platform' | 'stock' |
 function row(product: Product): string {
   const status = stockState(product.stock);
   const selected = state.inventory.selectedId === product.id;
-  return `<tr tabindex="0" data-select-inventory="${product.id}" aria-selected="${selected}" class="${selected ? 'is-selected' : ''}">
+  return `<tr tabindex="0" data-select-inventory="${escapeHtml(product.id)}" aria-selected="${selected}" class="${selected ? 'is-selected' : ''}">
     <td data-label="ID" class="cell-id">${product.sku}</td>
     <td data-label="Nombre del Juego" class="cell-name">${escapeHtml(product.title)}</td>
     <td data-label="Plataforma">${escapeHtml(product.platform)}</td>

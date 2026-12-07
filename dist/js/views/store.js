@@ -5,14 +5,14 @@ import { icon } from '../ui/icons.js';
 import { renderEmptyState } from '../ui/shell.js';
 function gameCard(product) {
     const soldOut = product.stock <= 0;
-    return `<article class="game-card" data-product-id="${product.id}">
+    return `<article class="game-card" data-product-id="${escapeHtml(product.id)}">
     <h2 class="game-card__title${product.title.length > 20 ? ' game-card__title--long' : ''}" title="${escapeHtml(product.title)}">${escapeHtml(product.title)}</h2>
     ${renderCover(product)}
     <div class="game-card__meta">
       <span class="game-card__tag">${escapeHtml(product.platform)} · ${escapeHtml(product.genre)}</span>
       <span class="game-card__rating">★ ${product.rating.toFixed(1)}</span>
     </div>
-    <button type="button" class="btn-buy" data-action="buy" data-id="${product.id}"${soldOut ? ' disabled aria-disabled="true"' : ''} aria-label="${soldOut ? `${escapeHtml(product.title)} agotado` : `Comprar ${escapeHtml(product.title)} por ${formatMoney(product.price)}`}">
+    <button type="button" class="btn-buy" data-action="buy" data-id="${escapeHtml(product.id)}"${soldOut ? ' disabled aria-disabled="true"' : ''} aria-label="${soldOut ? `${escapeHtml(product.title)} agotado` : `Comprar ${escapeHtml(product.title)} por ${formatMoney(product.price)}`}">
       ${soldOut ? 'AGOTADO' : 'COMPRAR'}
     </button>
   </article>`;

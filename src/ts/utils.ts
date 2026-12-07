@@ -33,6 +33,14 @@ export function formatNumber(value: number): string {
   return new Intl.NumberFormat('es-MX').format(value);
 }
 
+/**
+ * Etiqueta de cantidad con plural correcto. Se usa en el carrito, el dock y los
+ * resúmenes para que "1 artículo" nunca se muestre como "1 artículos".
+ */
+export function articleCountLabel(count: number): string {
+  return `${count} ${count === 1 ? 'artículo' : 'artículos'}`;
+}
+
 export function formatPercent(value: number, digits = 1): string {
   return `${value.toFixed(digits).replace('.', ',')}%`;
 }

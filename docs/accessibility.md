@@ -5,11 +5,14 @@ La demo busca un nivel **WCAG 2.2 AA** razonable para una interfaz temática. La
 ## 1. Lo que ya está implementado
 
 - `lang="es"` y `<meta name="viewport">`.
-- Skip link al contenido (`Saltar al contenido`).
+- Skip link `Saltar al contenido` que apunta a `#view`, mueve el foco a la región principal y no cambia la ruta hash. `main#view` lleva `tabindex="0"` para que la región con scroll sea navegable con teclado.
+- El foco se dibuja con `:focus-visible` (outline dorado de 2 px); `.view:focus-visible` mantiene el anillo dentro de la pantalla CRT.
 - Un `h1` por vista (visible o `.sr-only`) y jerarquía de `h2`/`h3`.
 - Navegación con `aria-current="page"` y `aria-label` en el nav.
 - Botones icon-only con `aria-label` y `title`.
-- Formularios con `<label>`, `required`, `type`, `min`, `step`, `pattern` y `invalid-feedback`.
+- El botón del carrito del dock usa como nombre accesible su propio texto visible (`Abrir carrito, CARRITO 1 artículo · $0.00`); el FAB y la titlebar comparten el mismo patrón con un `.sr-only` y no sobreescriben el nombre con un `aria-label` que oculte el texto.
+- El plural del carrito se centraliza en `articleCountLabel()`: `1 artículo` / `N artículos`, también en el dock, FAB, titlebar y resumen del modal.
+- Formularios con `<label>`, `required`, `type`, `min`, `step`, `pattern` y `invalid-feedback`. La validación de duplicados limpia `setCustomValidity()` al empezar y al editar el campo, y vuelve a comprobar el estado antes de guardar.
 - Modales y offcanvas de Bootstrap con foco atrapado y cierre con Esc.
 - Tablas con `caption`, `th scope="col"`, `aria-selected` y `data-label` para el modo tarjeta.
 - Filas seleccionables con `tabindex="0"` y Enter/Espacio.
@@ -53,14 +56,14 @@ Las etiquetas del dock son pequeñas (≈9–12 px). Aumenta el zoom del navegad
 
 ## 4. Pruebas manuales recomendadas
 
-1. Navega toda la app solo con teclado desde la URL hasta el checkout.
+1. Navega toda la app solo con teclado desde la URL hasta el checkout. El primer `Tab` debe enfocar el skip link; `Enter` debe dejar el foco en `main#view` con anillo visible.
 2. Comprueba el foco visible en botones, tabs, filas, selects y knobs.
 3. Abre el drawer móvil con teclado y verifica que el foco entra y sale.
 4. Apaga el CRT; comprueba que el standby se puede activar con Enter/Espacio.
 5. Ejecuta con `prefers-reduced-motion: reduce` y verifica que no hay animaciones molestas.
 6. Prueba con zoom 200 % a 1366×768.
 7. Revisa la consola: no debe haber errores.
-8. Prueba un lector de pantalla (NVDA + Edge/Chrome o VoiceOver + Safari) en dashboard, inventario y carrito.
+8. Prueba un lector de pantalla (NVDA + Edge/Chrome o VoiceOver + Safari) en dashboard, inventario y carrito; el dock debe anunciar el mismo texto que se ve.
 
 ## 5. Limitaciones conocidas
 
@@ -73,7 +76,9 @@ Las etiquetas del dock son pequeñas (≈9–12 px). Aumenta el zoom del navegad
 
 ## 6. Evidencia
 
-- `npm run qa` comprueba nombres accesibles, IDs duplicados, overflow y foco básico de interacciones.
+- `npm run qa` comprueba nombres accesibles, IDs duplicados, overflow, skip link, foco de `#view`, plural del carrito, duplicados de SKU/correo y checkout con descuento de stock.
+- `npm run a11y` ejecuta axe-core 4.14 en las seis rutas de escritorio, tablet, móvil, carrito vacío/lleno, modal y escenarios `error`/`empty`. Falla con cualquier violación WCAG 2.2 A/AA.
+- Reglas cubiertas de forma explícita: `label-content-name-mismatch` (nombre del dock) y `scrollable-region-focusable` (`main#view`). La etiqueta `target-size` obliga a que los botones de ventana y los enlaces del dock midan al menos 24×24 px.
 - Capturas: [`docs/screenshots/mobile-drawer.png`](screenshots/mobile-drawer.png), [`docs/screenshots/desktop-clients.png`](screenshots/desktop-clients.png).
 - `npm run docs:check` verifica que esta página y sus enlaces existen.
 

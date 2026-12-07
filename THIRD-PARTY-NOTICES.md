@@ -26,8 +26,11 @@ Las licencias completas de Bootstrap y Pixelarticons están en:
 | --- | --- | --- |
 | TypeScript | Compilación | Apache-2.0 |
 | Puppeteer Core | Capturas y QA | Apache-2.0 |
+| axe-core | Auditoría de accesibilidad | MPL-2.0 |
 | fflate | Empaquetado ZIP | MIT |
 | Node.js | Runtime de scripts | MIT |
+
+`axe-core` se usa solo en la auditoría local/CI; su licencia MPL-2.0 no se aplica al código del template y no se redistribuye dentro de la app servida.
 
 Se instalan como `devDependencies` y no forman parte de la aplicación servida.
 

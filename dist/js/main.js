@@ -1,7 +1,7 @@
 import { ApiError, apiConfig, createOrder, getDashboard, getInventoryHistory, getOrders, getReports, listClients, listProducts } from './api.js';
 import { COVER_THEMES, GENRES, LOYALTY_TIERS, PLATFORMS } from './domain.js';
 import { addToCart, cartCount, cartDetails, cartTotal, clearCart, clientRows, hashForRoute, inventoryRows, pageCount, persistState, removeFromCart, resetClientsFilters, resetInventoryFilters, routeFromHash, routeLabel, setCartQty, setClientsFilter, setInventoryFilter, state, getProduct } from './state.js';
-import { clamp, csvDateStamp, downloadTextFile, escapeHtml, formatDate, formatLongDate, formatMoney, toCSV } from './utils.js';
+import { articleCountLabel, clamp, csvDateStamp, downloadTextFile, escapeHtml, formatDate, formatLongDate, formatMoney, toCSV } from './utils.js';
 import { elfMarkup, keyboardMarkup } from './ui/sprites.js';
 import { icon } from './ui/icons.js';
 import { closeModal, focusModalFirstField, openModal, renderDock, renderErrorState, renderTitlebar, renderNav, showToast } from './ui/shell.js';
@@ -66,7 +66,7 @@ function renderViewContent() {
 function renderShell(options = {}) {
     const isStore = state.route === 'store';
     app.innerHTML = `${renderTitlebar(state.route)}${isStore ? '' : renderNav(state.route)}
-    <main class="view view--${state.route}${state.loadState === 'error' ? ' view--error' : ''}" id="view" tabindex="-1">
+    <main class="view view--${state.route}${state.loadState === 'error' ? ' view--error' : ''}" id="view" tabindex="0">
       ${renderViewContent()}
     </main>
     <p class="route-announcer" id="routeAnnouncer" aria-live="polite"></p>`;
@@ -123,7 +123,9 @@ function syncKnobVisuals() {
 function updateCartBadges() {
     const count = cartCount();
     cartFabCount.textContent = String(count);
-    cartFabElement.setAttribute('aria-label', `Abrir carrito, ${count} artículos`);
+    const fabCountLabel = document.getElementById('cartFabCountLabel');
+    if (fabCountLabel)
+        fabCountLabel.textContent = ` ${articleCountLabel(count)}`;
     cartFabElement.classList.toggle('is-empty', count === 0);
     app.querySelectorAll('.titlebar [data-action="open-cart"]').forEach((titleCart) => {
         let badge = titleCart.querySelector('.icon-btn__badge');
@@ -134,7 +136,7 @@ function updateCartBadges() {
                 titleCart.appendChild(badge);
             }
             badge.textContent = String(count);
-            titleCart.setAttribute('aria-label', `Abrir carrito (${count} artículos)`);
+            titleCart.setAttribute('aria-label', `Abrir carrito, ${articleCountLabel(count)}`);
         }
         else {
             badge?.remove();
@@ -291,15 +293,15 @@ function cartMarkup() {
           </div>
           <div class="cart-line__price">${formatMoney(line.lineTotal)}</div>
           <div class="cart-line__controls">
-            <button type="button" class="qty-btn" data-action="cart-dec" data-id="${line.product.id}" aria-label="Quitar una unidad de ${escapeHtml(line.product.title)}">−</button>
+            <button type="button" class="qty-btn" data-action="cart-dec" data-id="${escapeHtml(line.product.id)}" aria-label="Quitar una unidad de ${escapeHtml(line.product.title)}">−</button>
             <span class="cart-line__qty" aria-live="polite">${line.qty}</span>
-            <button type="button" class="qty-btn" data-action="cart-inc" data-id="${line.product.id}" aria-label="Añadir una unidad de ${escapeHtml(line.product.title)}">+</button>
-            <button type="button" class="cart-line__remove" data-action="cart-remove" data-id="${line.product.id}">Quitar</button>
+            <button type="button" class="qty-btn" data-action="cart-inc" data-id="${escapeHtml(line.product.id)}" aria-label="Añadir una unidad de ${escapeHtml(line.product.title)}">+</button>
+            <button type="button" class="cart-line__remove" data-action="cart-remove" data-id="${escapeHtml(line.product.id)}">Quitar</button>
           </div>
         </li>`)
         .join('')}
   </ul>
-  <div class="cart-summary"><span>${cartCount()} artículos</span><strong>${formatMoney(cartTotal())}</strong></div>`;
+  <div class="cart-summary"><span>${articleCountLabel(cartCount())}</span><strong>${formatMoney(cartTotal())}</strong></div>`;
 }
 function openCart() {
     openModalKind = 'cart';
@@ -335,10 +337,18 @@ async function checkout() {
     }
     try {
         const result = await createOrder({ lines: state.cart, customer: 'Operador Demo' });
+        const purchased = [...state.cart];
+        // Cierra el flujo demo: el pedido entra en el estado y el stock se descuenta.
+        state.products = state.products.map((product) => {
+            const line = purchased.find((item) => item.productId === product.id);
+            return line ? { ...product, stock: Math.max(0, product.stock - line.qty) } : product;
+        });
+        state.orders = [result.data, ...state.orders];
         clearCart();
         closeModal();
         openModalKind = null;
-        updateCartUi();
+        updateCartBadges();
+        renderAfterDataChange();
         showToast('Pedido confirmado', `#${result.data.id} · ${formatMoney(result.data.amount)} pagado.`, 'success');
     }
     catch (error) {
@@ -453,6 +463,10 @@ function openProductModal(product) {
     window.setTimeout(() => focusModalFirstField(), 240);
 }
 function saveProduct(form) {
+    // Un setCustomValidity de un intento anterior bloquearía checkValidity() incluso
+    // después de corregir el SKU. Se limpia antes de validar y se revalida al final.
+    const skuField = form.querySelector('input[name="sku"]');
+    skuField?.setCustomValidity('');
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
         form.querySelector(':invalid')?.focus();
@@ -480,7 +494,6 @@ function saveProduct(form) {
         return;
     }
     const duplicate = state.products.find((item) => item.sku === sku && item.id !== id);
-    const skuField = form.querySelector('input[name="sku"]');
     if (duplicate) {
         skuField?.setCustomValidity('Este SKU ya existe.');
         skuField?.reportValidity();
@@ -567,6 +580,8 @@ function openClientModal(client) {
     window.setTimeout(() => focusModalFirstField(), 240);
 }
 function saveClient(form) {
+    const emailField = form.querySelector('input[name="email"]');
+    emailField?.setCustomValidity('');
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
         form.querySelector(':invalid')?.focus();
@@ -581,7 +596,6 @@ function saveClient(form) {
     const registeredAt = inputValue(form, 'registeredAt');
     const active = form.querySelector('input[name="active"]')?.checked ?? true;
     const duplicate = state.clients.find((client) => client.email.toLowerCase() === email && client.id !== id);
-    const emailField = form.querySelector('input[name="email"]');
     if (duplicate) {
         emailField?.setCustomValidity('Ya existe un cliente con este correo.');
         emailField?.reportValidity();
@@ -998,6 +1012,11 @@ function onDocumentChange(event) {
 }
 function onDocumentInput(event) {
     const target = event.target;
+    if (target instanceof HTMLInputElement && (target.name === 'sku' || target.name === 'email')) {
+        // Al editar se retira el error de duplicado; saveProduct/saveClient lo
+        // vuelven a comprobar contra el estado actual antes de guardar.
+        target.setCustomValidity('');
+    }
     if (!(target instanceof HTMLInputElement) || target.id !== 'storeSearch')
         return;
     state.search = target.value;
@@ -1155,6 +1174,12 @@ function bindEvents() {
     document.addEventListener('pointerup', onPointerUp);
     document.addEventListener('pointercancel', onPointerUp);
     window.addEventListener('hashchange', handleRouteChange);
+    // El skip link no debe cambiar el hash: el router usa hash y "#view" se
+    // interpretaría como una ruta. Movemos el foco al contenido de forma explícita.
+    document.querySelector('.skip-link')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        focusMainContent();
+    });
     modalElement.addEventListener('hidden.bs.modal', () => {
         openModalKind = null;
     });
@@ -1165,6 +1190,13 @@ function bindEvents() {
         }
     });
     standbyElement.addEventListener('click', () => togglePower(true));
+}
+function focusMainContent() {
+    const view = document.getElementById('view');
+    const target = view ?? app;
+    target.focus({ preventScroll: true });
+    if (view)
+        view.scrollTo({ top: 0 });
 }
 /* -------------------------------------------------------------------------
    Arranque

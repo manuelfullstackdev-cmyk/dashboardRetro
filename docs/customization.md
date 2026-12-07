@@ -25,6 +25,10 @@ Los tokens viven en `:root` de `assets/css/theme.css`:
 
 Para un cambio de tema global, modifica los tokens, no los valores sueltos de cada componente. Si necesitas una variante, añade un bloque `[data-theme="..."]` sobre `:root` y aplícalo en `<html>`.
 
+### Colores directos en componentes
+
+`app.css` conserva colores directos en degradados, sombras y estados concretos de la piel CRT. Los más repetidos son `#5b4c7d` (borde de paneles), `#6b5a8f` (borde en hover) y `#3d3150` (divisores). Se mantienen como excepciones documentadas para no romper degradados de un solo uso; si re-tematizas el template, sustituye primero los tokens de `:root` y después revisa estos valores con `grep -n "#5b4c7d\\|#6b5a8f\\|#3d3150" assets/css/app.css`. No añadas nuevos colores sueltos si existe un token equivalente (`--gq-line`, `--gq-line-soft`, `--gq-panel-2`, etc.).
+
 ## 2. Escena CRT
 
 La escena está construida por capas en `index.html` y `theme.css`:

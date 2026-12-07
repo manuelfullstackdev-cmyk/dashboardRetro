@@ -142,13 +142,43 @@ for (const viewport of viewports) {
   await page.click('[data-action="buy"]');
   await new Promise((resolve) => setTimeout(resolve, 250));
   ok((await page.$eval('.dock-cart__meta', (node) => node.textContent ?? '')).includes('1 artículo'), 'Carrito: añadir actualiza el contador');
+  const dockCart = await page.$eval('.dock-cart', (button) => ({
+    text: button.textContent ?? '',
+    hasLabel: button.hasAttribute('aria-label')
+  }));
+  ok(dockCart.text.includes('1 artículo') && !dockCart.text.includes('1 artículos'), 'Carrito: plural correcto en el dock');
+  ok(!dockCart.hasLabel, 'Carrito: el nombre accesible del dock usa el texto visible');
+  ok((await page.$eval('#cartFabCountLabel', (node) => node.textContent ?? '')).includes('1 artículo'), 'Carrito: plural correcto en el FAB');
+  ok((await page.$eval('.titlebar [data-action="open-cart"]', (node) => node.getAttribute('aria-label') ?? '')).includes('1 artículo'), 'Carrito: plural correcto en la titlebar');
 
   await page.click('.dock-cart');
   await new Promise((resolve) => setTimeout(resolve, 450));
   ok(await page.$eval('#appModal', (modal) => modal.classList.contains('show')), 'Carrito: el modal se abre');
   ok((await page.$eval('#appModalTitle', (node) => node.textContent ?? '')).includes('CARRITO'), 'Carrito: título correcto');
+  ok((await page.$eval('.cart-summary', (node) => node.textContent ?? '')).includes('1 artículo'), 'Carrito: resumen con plural correcto');
   await page.click('#appModal .btn-close-retro');
   await new Promise((resolve) => setTimeout(resolve, 400));
+  await page.close();
+}
+
+// 2b. Checkout: confirma el pedido, descuenta stock y vacía el carrito
+{
+  const page = await open('tienda', [1366, 768]);
+  await page.click('[data-action="buy"]');
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  await page.click('.dock-cart');
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  await page.click('[data-action="checkout"]');
+  await page.waitForFunction(() => (document.querySelector('#toastHost')?.textContent ?? '').includes('Pedido confirmado'), { timeout: 10000 });
+  await page.waitForFunction(() => !document.querySelector('#appModal')?.classList.contains('show'), { timeout: 10000 });
+  ok((await page.$eval('.dock-cart__meta', (node) => node.textContent ?? '')).includes('0 artículos'), 'Checkout: el carrito queda vacío');
+  await page.evaluate(() => {
+    window.location.hash = '#/inventario';
+  });
+  await page.waitForSelector('.retro-table tbody tr');
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  const stock = await page.$eval('.retro-table tbody tr td[data-label="Cantidad"]', (cell) => cell.textContent ?? '');
+  equal(stock.trim(), '44', 'Checkout: descuenta una unidad del stock (45 → 44)');
   await page.close();
 }
 
@@ -163,7 +193,7 @@ for (const viewport of viewports) {
   await page.click('[data-action="reset-inventory"]');
   await new Promise((resolve) => setTimeout(resolve, 250));
   await page.click('[data-action="add-product"]');
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  await new Promise((resolve) => setTimeout(resolve, 700));
   await page.type('#productTitle', 'Test Quest');
   await page.$eval('#productSku', (input) => {
     input.value = '';
@@ -184,6 +214,43 @@ for (const viewport of viewports) {
   ok(toast.includes('Producto añadido'), 'Producto: toast de confirmación');
   ok((await page.$eval('.management__meta', (node) => node.textContent ?? '')).includes('16 productos'), 'Producto: contador de inventario sube a 16');
 
+  // Regresión: un SKU duplicado no debe bloquear el formulario tras corregirlo.
+  await page.click('[data-action="add-product"]');
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await page.type('#productTitle', 'Duplicado Quest');
+  await page.$eval('#productSku', (input) => {
+    input.value = '';
+  });
+  await page.type('#productSku', '001');
+  await page.$eval('#productPrice', (input) => {
+    input.value = '';
+  });
+  await page.type('#productPrice', '9.99');
+  await page.$eval('#productStock', (input) => {
+    input.value = '';
+  });
+  await page.type('#productStock', '1');
+  await page.$eval('button[form="productForm"]', (button) => button.click());
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  ok(await page.$eval('#appModal', (modal) => modal.classList.contains('show')), 'SKU duplicado: el modal sigue abierto');
+  await page.waitForFunction(() => (document.querySelector('#productSku')?.validationMessage ?? '').includes('ya existe'), { timeout: 5000 }).catch(() => {});
+  const skuMessage = await page.$eval('#productSku', (input) => input.validationMessage);
+  const skuState = await page.evaluate(() => {
+    const form = document.querySelector('#productForm');
+    return [...(form?.querySelectorAll(':invalid') ?? [])].map((field) => `${field.getAttribute('name')}:${field.validationMessage}`);
+  });
+  ok(skuMessage.includes('ya existe'), `SKU duplicado: muestra el mensaje de duplicado (${skuMessage || 'vacío'}; inválidos: ${skuState.join(', ') || 'ninguno'})`);
+
+  await page.$eval('#productSku', (input) => {
+    input.value = '';
+  });
+  await page.type('#productSku', '999');
+  await page.$eval('button[form="productForm"]', (button) => button.click());
+  await page.waitForFunction(() => !document.querySelector('#appModal')?.classList.contains('show'), { timeout: 10000 });
+  await page.waitForFunction(() => !document.querySelector('.modal-backdrop'), { timeout: 10000 });
+  ok((await page.$eval('#toastHost', (node) => node.textContent ?? '')).includes('Producto añadido'), 'SKU corregido: guarda el producto');
+  ok((await page.$eval('.management__meta', (node) => node.textContent ?? '')).includes('17 productos'), 'SKU corregido: el inventario sube a 17');
+
   await page.click('.titlebar [data-action="power"]');
   await new Promise((resolve) => setTimeout(resolve, 200));
   ok(await page.$eval('#monitor', (node) => node.classList.contains('monitor--off')), 'CRT: el botón de apagado funciona');
@@ -193,7 +260,57 @@ for (const viewport of viewports) {
   await page.close();
 }
 
-// 3. Tablet y móvil: breakpoint, drawer y navegación compacta
+// 3. Clientes: el correo duplicado tampoco debe bloquear tras corregirlo
+{
+  const page = await open('clientes', [1366, 768]);
+  await page.click('[data-action="add-client"]');
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await page.type('#clientName', 'Duplicado Cliente');
+  await page.type('#clientEmail', 'retro88@example.com');
+  await page.$eval('button[form="clientForm"]', (button) => button.click());
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  ok(await page.$eval('#appModal', (modal) => modal.classList.contains('show')), 'Correo duplicado: el modal sigue abierto');
+  await page.waitForFunction(() => (document.querySelector('#clientEmail')?.validationMessage ?? '').includes('Ya existe'), { timeout: 5000 }).catch(() => {});
+  const emailMessage = await page.$eval('#clientEmail', (input) => input.validationMessage);
+  const emailState = await page.evaluate(() => {
+    const form = document.querySelector('#clientForm');
+    return [...(form?.querySelectorAll(':invalid') ?? [])].map((field) => `${field.getAttribute('name')}:${field.validationMessage}`);
+  });
+  ok(emailMessage.includes('Ya existe'), `Correo duplicado: muestra el mensaje de duplicado (${emailMessage || 'vacío'}; inválidos: ${emailState.join(', ') || 'ninguno'})`);
+
+  await page.$eval('#clientEmail', (input) => {
+    input.value = '';
+  });
+  await page.type('#clientEmail', 'nuevo.duplicado@example.com');
+  await page.$eval('button[form="clientForm"]', (button) => button.click());
+  await page.waitForFunction(() => !document.querySelector('#appModal')?.classList.contains('show'), { timeout: 10000 });
+  await page.waitForFunction(() => !document.querySelector('.modal-backdrop'), { timeout: 10000 });
+  ok((await page.$eval('#toastHost', (node) => node.textContent ?? '')).includes('Cliente añadido'), 'Correo corregido: guarda el cliente');
+  ok((await page.$eval('.management__meta', (node) => node.textContent ?? '')).includes('11 clientes'), 'Correo corregido: el contador sube a 11');
+  await page.close();
+}
+
+// 4. Skip link: mueve el foco a #view y la región scrolleable es focusable
+{
+  const page = await open('dashboard', [1366, 768]);
+  equal(await page.$eval('.skip-link', (link) => link.getAttribute('href')), '#view', 'Skip link: apunta a #view');
+  equal(await page.$eval('#view', (view) => view.getAttribute('tabindex')), '0', 'Skip link: #view tiene tabindex 0');
+  await page.keyboard.press('Tab');
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const focused = await page.evaluate(() => document.activeElement?.className ?? '');
+  ok(focused.includes('skip-link'), 'Skip link: recibe el foco con Tab');
+  await page.keyboard.press('Enter');
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  equal(await page.evaluate(() => document.activeElement?.id ?? ''), 'view', 'Skip link: Enter mueve el foco a #view');
+  const ring = await page.$eval('#view', (view) => {
+    const style = getComputedStyle(view);
+    return { width: style.outlineWidth, style: style.outlineStyle };
+  });
+  ok(ring.style !== 'none' && ring.width !== '0px', 'Skip link: #view muestra anillo de foco visible');
+  await page.close();
+}
+
+// 5. Tablet y móvil: breakpoint, drawer y navegación compacta
 {
   const page = await open('tienda', [768, 1024], true);
   const columns = await page.$eval('.store-grid', (node) => getComputedStyle(node).gridTemplateColumns.split(' ').length);

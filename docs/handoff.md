@@ -12,8 +12,8 @@ Versión: **1.2.0**. Este documento describe qué se entrega, cómo verificarlo 
 | Contrato | `docs/openapi.yaml` |
 | Documentación | README, AGENTS, docs de personalización, integración, componentes, recetas, accesibilidad, calidad, mantenimiento |
 | Evidencia visual | `docs/screenshots` |
-| Pruebas | `tests`, `scripts/qa.mjs`, `scripts/screenshots.mjs` |
-| Automatización | `.github/workflows/ci.yml`, `npm run check` |
+| Pruebas | `tests`, `scripts/qa.mjs`, `scripts/a11y.mjs`, `scripts/screenshots.mjs` |
+| Automatización | `.github/workflows/ci.yml`, `npm run check`, `npm run a11y` |
 | Empaquetado | `scripts/package.mjs`, `npm run package` |
 | Arte | Portadas y sprites originales generados en `src/ts/ui` |
 | Terceros | Bootstrap, Pixelarticons, fuentes OFL con licencias locales |
@@ -39,6 +39,7 @@ npm run dev
 # En otra terminal:
 npm run shots
 npm run qa
+npm run a11y
 npm run package
 ```
 
@@ -47,10 +48,11 @@ Comprobaciones mínimas:
 1. `npm run check` termina sin errores.
 2. `npm run shots` termina con **0 viewports con desbordamiento**.
 3. `npm run qa` termina con **0 fallos** y **0 errores de consola**.
-4. `dist/game-quest-store-dashboard-1.2.0.zip` existe.
-5. El SHA-256 de `dist/game-quest-store-dashboard-1.2.0.zip.sha256` coincide con el ZIP.
-6. `docs/screenshots/` tiene las capturas finales.
-7. La app se abre en `http://127.0.0.1:4173/#/dashboard` sin backend.
+4. `npm run a11y` termina con **0 violaciones WCAG 2.2 A/AA** y el skip link funcional.
+5. `dist/game-quest-store-dashboard-1.2.0.zip` existe.
+6. El SHA-256 de `dist/game-quest-store-dashboard-1.2.0.zip.sha256` coincide con el ZIP.
+7. `docs/screenshots/` tiene las capturas finales.
+8. La app se abre en `http://127.0.0.1:4173/#/dashboard` sin backend.
 
 ## 4. Paquete
 
@@ -93,6 +95,7 @@ El ZIP incluye `package-lock.json`, `dist/js`, `docs/screenshots`, `agent/` y `.
 
 - [ ] `npm ci` reproducible.
 - [ ] `npm run check` verde.
+- [ ] `npm run a11y` verde (0 violaciones WCAG 2.2 A/AA).
 - [ ] Capturas de 5 viewports revisadas.
 - [ ] Sin overflow horizontal.
 - [ ] `docs:check` verde.

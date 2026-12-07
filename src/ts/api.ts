@@ -1,16 +1,29 @@
 import { CLIENTS, DASHBOARD, ORDERS, PRODUCTS, REPORTS } from './data.js';
+import { COVER_THEMES, GENRES, LOYALTY_TIERS, PLATFORMS } from './domain.js';
 import type {
+  AdminKpis,
+  Alert,
   ApiEnvelope,
+  ChartPoint,
   Client,
   ClientQuery,
+  CoverLogo,
   CreateOrderInput,
   DashboardData,
+  DashboardKpis,
   HistoryEvent,
   Meta,
+  MonthReport,
   Order,
+  OrderStatus,
+  PieSlice,
+  PlatformShare,
   Product,
   ProductQuery,
-  ReportsData
+  ReportFile,
+  ReportsData,
+  TopGame,
+  WeeklySale
 } from './types.js';
 
 export type Scenario = 'default' | 'empty' | 'error' | 'unauthorized' | 'slow';
@@ -19,6 +32,7 @@ export interface ApiConfig {
   readonly useMock: boolean;
   readonly baseUrl: string;
   readonly latency: number;
+  readonly timeout: number;
   readonly scenario: Scenario;
 }
 
@@ -40,6 +54,7 @@ const runtimeConfig: ApiConfig = {
   useMock: window.__GQ_CONFIG__?.useMock ?? true,
   baseUrl: window.__GQ_CONFIG__?.baseUrl ?? '/api',
   latency: window.__GQ_CONFIG__?.latency ?? 220,
+  timeout: window.__GQ_CONFIG__?.timeout ?? 8000,
   scenario: window.__GQ_CONFIG__?.scenario ?? readScenario()
 };
 
@@ -134,13 +149,40 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isString(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value);
+}
+
+function isIsoDate(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && !Number.isNaN(Date.parse(value));
+}
+
+function oneOf<T extends string>(allowed: readonly T[], value: unknown): value is T {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value);
+}
+
 function isMeta(value: unknown): value is Meta {
   if (!isRecord(value)) return false;
   return (
-    typeof value.total === 'number' &&
-    typeof value.page === 'number' &&
-    typeof value.pageSize === 'number' &&
-    typeof value.generatedAt === 'string'
+    isInteger(value.total) &&
+    value.total >= 0 &&
+    isInteger(value.page) &&
+    value.page >= 1 &&
+    isInteger(value.pageSize) &&
+    value.pageSize >= 1 &&
+    isIsoDate(value.generatedAt)
   );
 }
 
@@ -148,65 +190,224 @@ function isArrayOf<T>(guard: (value: unknown) => value is T): (value: unknown) =
   return (value: unknown): value is T[] => Array.isArray(value) && value.every(guard);
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return isArrayOf(isString)(value);
+}
+
+const LOGO_ALIGNS = ['left', 'center', 'right', 'bottom'] as const;
+const LOGO_TONES = ['gold', 'cream', 'cyan', 'green', 'red'] as const;
+const LOGO_SIZES = ['md', 'sm', 'xs'] as const;
+const ORDER_STATUSES: readonly OrderStatus[] = ['Pagado', 'Pendiente', 'Reembolsado'];
+const ALERT_TONES = ['warning', 'danger'] as const;
+
+function isCoverLogo(value: unknown): value is CoverLogo {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.lines) &&
+    value.lines.length >= 1 &&
+    value.lines.length <= 3 &&
+    value.lines.every((line) => isNonEmptyString(line) && line.length <= 24) &&
+    oneOf(LOGO_ALIGNS, value.align) &&
+    oneOf(LOGO_TONES, value.tone) &&
+    (value.size === undefined || oneOf(LOGO_SIZES, value.size))
+  );
+}
+
 function isProduct(value: unknown): value is Product {
   return (
     isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.title === 'string' &&
-    typeof value.price === 'number' &&
-    typeof value.stock === 'number' &&
-    typeof value.platform === 'string'
+    isNonEmptyString(value.id) &&
+    typeof value.sku === 'string' &&
+    /^[0-9]{3,4}$/.test(value.sku) &&
+    isNonEmptyString(value.title) &&
+    value.title.length <= 64 &&
+    isInteger(value.price) &&
+    value.price >= 1 &&
+    oneOf(PLATFORMS, value.platform) &&
+    oneOf(GENRES, value.genre) &&
+    isStringArray(value.tags) &&
+    isInteger(value.stock) &&
+    value.stock >= 0 &&
+    oneOf(COVER_THEMES, value.cover) &&
+    isCoverLogo(value.logo) &&
+    isInteger(value.releaseYear) &&
+    value.releaseYear >= 1970 &&
+    value.releaseYear <= 2100 &&
+    isFiniteNumber(value.rating) &&
+    value.rating >= 0 &&
+    value.rating <= 5 &&
+    isInteger(value.sold) &&
+    value.sold >= 0 &&
+    typeof value.storeVisible === 'boolean'
   );
 }
 
 function isClient(value: unknown): value is Client {
   return (
     isRecord(value) &&
-    typeof value.id === 'number' &&
-    typeof value.name === 'string' &&
-    typeof value.email === 'string' &&
-    typeof value.tier === 'string'
+    isInteger(value.id) &&
+    value.id > 0 &&
+    isNonEmptyString(value.name) &&
+    isNonEmptyString(value.email) &&
+    value.email.includes('@') &&
+    oneOf(LOYALTY_TIERS, value.tier) &&
+    isFiniteNumber(value.totalSpent) &&
+    value.totalSpent >= 0 &&
+    isIsoDate(value.registeredAt) &&
+    isInteger(value.orders) &&
+    value.orders >= 0 &&
+    isIsoDate(value.lastOrder) &&
+    typeof value.active === 'boolean'
   );
 }
 
 function isOrder(value: unknown): value is Order {
   return (
     isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.amount === 'number' &&
-    typeof value.status === 'string'
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.user) &&
+    isNonEmptyString(value.productId) &&
+    isNonEmptyString(value.productTitle) &&
+    isFiniteNumber(value.amount) &&
+    value.amount >= 0 &&
+    isIsoDate(value.date) &&
+    oneOf(ORDER_STATUSES, value.status)
   );
 }
 
 function isHistoryEvent(value: unknown): value is HistoryEvent {
   return (
     isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.title === 'string' &&
-    typeof value.detail === 'string' &&
-    typeof value.occurredAt === 'string' &&
-    (value.type === 'inventory' || value.type === 'client')
+    isNonEmptyString(value.id) &&
+    (value.type === 'inventory' || value.type === 'client') &&
+    isNonEmptyString(value.title) &&
+    isString(value.detail) &&
+    isIsoDate(value.occurredAt) &&
+    (value.delta === undefined || isFiniteNumber(value.delta)) &&
+    (value.entityId === undefined || isString(value.entityId))
+  );
+}
+
+function isChartPoint(value: unknown): value is ChartPoint {
+  return isRecord(value) && isString(value.label) && isFiniteNumber(value.value);
+}
+
+function isPieSlice(value: unknown): value is PieSlice {
+  return isRecord(value) && isString(value.label) && isFiniteNumber(value.value) && isString(value.color);
+}
+
+function isWeeklySale(value: unknown): value is WeeklySale {
+  return (
+    isRecord(value) &&
+    isString(value.label) &&
+    isFiniteNumber(value.online) &&
+    isFiniteNumber(value.retail) &&
+    isFiniteNumber(value.refunds)
+  );
+}
+
+function isTopGame(value: unknown): value is TopGame {
+  return isRecord(value) && isNonEmptyString(value.productId) && isInteger(value.sold) && value.sold >= 0;
+}
+
+function isAlert(value: unknown): value is Alert {
+  return isRecord(value) && isString(value.label) && isInteger(value.count) && value.count >= 0 && oneOf(ALERT_TONES, value.tone);
+}
+
+function isDashboardKpis(value: unknown): value is DashboardKpis {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.avgRevenue) &&
+    value.avgRevenue >= 0 &&
+    isFiniteNumber(value.conversion) &&
+    value.conversion >= 0 &&
+    value.conversion <= 100 &&
+    isInteger(value.activeUsers) &&
+    value.activeUsers >= 0
+  );
+}
+
+function isAdminKpis(value: unknown): value is AdminKpis {
+  return (
+    isRecord(value) &&
+    isInteger(value.salesToday) &&
+    value.salesToday >= 0 &&
+    isFiniteNumber(value.salesDelta) &&
+    isFiniteNumber(value.revenueToday) &&
+    value.revenueToday >= 0 &&
+    isInteger(value.ordersToday) &&
+    value.ordersToday >= 0
   );
 }
 
 function isDashboardData(value: unknown): value is DashboardData {
-  if (!isRecord(value)) return false;
   return (
-    Array.isArray(value.salesSummary) &&
-    Array.isArray(value.revenueTrend) &&
-    Array.isArray(value.recentOrders) &&
-    Array.isArray(value.weeklySales) &&
-    Array.isArray(value.topGames) &&
-    Array.isArray(value.alerts)
+    isRecord(value) &&
+    isArrayOf(isChartPoint)(value.salesSummary) &&
+    isFiniteNumber(value.salesTotal) &&
+    value.salesTotal >= 0 &&
+    isArrayOf(isFiniteNumber)(value.revenueTrend) &&
+    isArrayOf(isPieSlice)(value.pie) &&
+    isArrayOf(isChartPoint)(value.registrations) &&
+    isArrayOf(isOrder)(value.recentOrders) &&
+    isDashboardKpis(value.kpis) &&
+    isAdminKpis(value.adminKpis) &&
+    isArrayOf(isWeeklySale)(value.weeklySales) &&
+    isArrayOf(isTopGame)(value.topGames) &&
+    isArrayOf(isAlert)(value.alerts)
+  );
+}
+
+function isMonthReport(value: unknown): value is MonthReport {
+  return (
+    isRecord(value) &&
+    isString(value.month) &&
+    isFiniteNumber(value.revenue) &&
+    value.revenue >= 0 &&
+    isInteger(value.orders) &&
+    value.orders >= 0 &&
+    isFiniteNumber(value.avgTicket) &&
+    value.avgTicket >= 0 &&
+    isFiniteNumber(value.growth)
+  );
+}
+
+function isPlatformShare(value: unknown): value is PlatformShare {
+  return (
+    isRecord(value) &&
+    oneOf(PLATFORMS, value.platform) &&
+    isFiniteNumber(value.share) &&
+    value.share >= 0 &&
+    value.share <= 100 &&
+    isFiniteNumber(value.revenue) &&
+    value.revenue >= 0
+  );
+}
+
+function isReportFile(value: unknown): value is ReportFile {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.name) &&
+    isString(value.period) &&
+    isIsoDate(value.generatedAt) &&
+    (value.format === 'CSV' || value.format === 'PDF') &&
+    isInteger(value.rows) &&
+    value.rows >= 0
   );
 }
 
 function isReportsData(value: unknown): value is ReportsData {
   return (
     isRecord(value) &&
-    Array.isArray(value.months) &&
-    Array.isArray(value.platforms) &&
-    Array.isArray(value.files)
+    isArrayOf(isMonthReport)(value.months) &&
+    isArrayOf(isPlatformShare)(value.platforms) &&
+    isArrayOf(isReportFile)(value.files) &&
+    isFiniteNumber(value.totalRevenue) &&
+    value.totalRevenue >= 0 &&
+    isInteger(value.totalOrders) &&
+    value.totalOrders >= 0 &&
+    isFiniteNumber(value.avgGrowth)
   );
 }
 
@@ -215,33 +416,61 @@ const isClientList = isArrayOf(isClient);
 const isOrderList = isArrayOf(isOrder);
 const isHistoryList = isArrayOf(isHistoryEvent);
 
+function isAbortError(error: unknown): boolean {
+  return isRecord(error) && error.name === 'AbortError';
+}
+
 async function liveRequest<T>(
   path: string,
   isValidData: (value: unknown) => value is T,
   init?: RequestInit
 ): Promise<ApiEnvelope<T>> {
-  const response = await fetch(`${apiConfig.baseUrl}${path}`, {
-    headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
-    ...init
-  });
-  const payload = (await response.json().catch(() => null)) as unknown;
-  if (!response.ok) {
-    const maybeError = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
-    const code = maybeError && typeof maybeError.code === 'string' ? maybeError.code : `HTTP_${response.status}`;
-    const message = maybeError && typeof maybeError.message === 'string'
-      ? maybeError.message
-      : 'No fue posible completar la solicitud.';
-    throw new ApiError(response.status, code, message, maybeError?.details);
+  const method = (init?.method ?? 'GET').toUpperCase();
+  // Los GET se reintentan una vez; un POST no se repite para no duplicar pedidos.
+  const attempts = method === 'GET' ? 2 : 1;
+  const timeout = Number.isFinite(apiConfig.timeout) && apiConfig.timeout > 0 ? apiConfig.timeout : 8000;
+  let lastError: unknown = null;
+
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(`${apiConfig.baseUrl}${path}`, {
+        headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
+        ...init,
+        signal: controller.signal
+      });
+      const payload = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) {
+        const maybeError = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
+        const code = maybeError && typeof maybeError.code === 'string' ? maybeError.code : `HTTP_${response.status}`;
+        const message = maybeError && typeof maybeError.message === 'string'
+          ? maybeError.message
+          : 'No fue posible completar la solicitud.';
+        throw new ApiError(response.status, code, message, maybeError?.details);
+      }
+      if (!isRecord(payload) || !isMeta(payload.meta) || !isValidData(payload.data)) {
+        throw new ApiError(
+          502,
+          'GQ_CONTRACT_INVALID',
+          'La respuesta de la API no cumple el contrato esperado.',
+          { path }
+        );
+      }
+      return { data: payload.data, meta: payload.meta };
+    } catch (error) {
+      lastError = error;
+      if (error instanceof ApiError) throw error;
+      if (attempt < attempts - 1) continue;
+      if (isAbortError(error)) {
+        throw new ApiError(504, 'GQ_TIMEOUT', `La API no respondió en ${timeout} ms.`, { path, timeoutMs: timeout });
+      }
+      throw new ApiError(0, 'GQ_NETWORK', 'No fue posible conectar con la API.', { path });
+    } finally {
+      clearTimeout(timer);
+    }
   }
-  if (!isRecord(payload) || !isMeta(payload.meta) || !isValidData(payload.data)) {
-    throw new ApiError(
-      502,
-      'GQ_CONTRACT_INVALID',
-      'La respuesta de la API no cumple el contrato esperado.',
-      { path }
-    );
-  }
-  return { data: payload.data, meta: payload.meta };
+  throw new ApiError(0, 'GQ_NETWORK', 'No fue posible conectar con la API.', { path, cause: String(lastError) });
 }
 
 export async function listProducts(query: ProductQuery = {}): Promise<ApiEnvelope<Product[]>> {

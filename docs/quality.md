@@ -10,9 +10,11 @@ npm run lint        # ESLint (fuentes, scripts y tests)
 npm run build       # tsc -> dist/js
 npm test            # utilidades, dominio, render, estado y API
 npm run docs:check  # enlaces, archivos y versión
-npm run check       # typecheck + lint + docs + tests
+npm run encoding:check # detecta mojibake en fuentes y documentación
+npm run check       # typecheck + lint + encoding + docs + tests
 npm run shots       # 5 viewports + overflow (Chrome/Edge)
 npm run qa          # smoke test funcional (servidor encendido)
+npm run a11y        # axe-core WCAG 2.2 AA (servidor encendido)
 npm run check:live  # Pages, OG 1200x630, 404, assets y release
 npm run package     # ZIP de handoff
 ```
@@ -59,8 +61,12 @@ Cada captura registra `innerWidth`, `docScrollWidth`, `#app`, `#screen` y `#view
 - `tests/domain.test.mjs`: 15 productos, 12 visibles, SKUs únicos, integridad de pedidos, dashboard y reportes.
 - `tests/render.test.mjs`: portadas SVG, gráficos, teclado, elfo y sprites.
 - `tests/state.test.mjs`: búsqueda, filtros, paginación, persistencia y límite de stock del carrito.
-- `tests/api.test.mjs`: sobre live válido, rechazo de contrato inválido, esquema de error y checkout con stock.
-- Total: 29 pruebas; `npm test` compila antes de ejecutarlas.
+- `tests/api.test.mjs`: sobre live válido, producto y dashboard incompletos, timeout con reintento, esquema de error y checkout con stock.
+- Total: 34 pruebas; `npm test` compila antes de ejecutarlas.
+
+### Accesibilidad automatizada
+
+`scripts/a11y.mjs` inyecta **axe-core 4.14** y recorre seis rutas de escritorio, tablet, móvil, el carrito vacío/lleno, el modal y los escenarios `error`/`empty`. Falla ante cualquier violación de las etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa`, incluidas `label-content-name-mismatch`, `scrollable-region-focusable` y `target-size`. Además valida con interacción real que el skip link mueve el foco a `#view`, que la región muestra anillo visible y que no reaparece `1 artículos` ni mojibake.
 
 ### QA de navegador
 
@@ -69,6 +75,9 @@ Cada captura registra `innerWidth`, `docScrollWidth`, `#app`, `#screen` y `#view
 - 5 viewports × rutas principales, sin overflow horizontal; se ejecuta también en CI con Chrome de Ubuntu.
 - `h1`, titlebar, `#view`, botones con nombre accesible y ausencia de IDs duplicados.
 - Búsqueda, limpieza, añadir al carrito, modal, filtro de agotados, alta de producto, power/standby.
+- Regresión de validación: SKU y correo duplicados muestran el error y, al corregirlos, el formulario guarda.
+- Regresión de checkout: el pedido descuenta stock (45 → 44) y vacía el carrito.
+- Skip link: `href="#view"`, `tabindex="0"` y foco real tras `Enter`.
 - Tablet con 3 columnas; móvil con 5 tabs visibles, marca compacta y drawer de filtros.
 - Errores de consola.
 
@@ -120,9 +129,15 @@ Desviaciones conscientes:
 
 ## 7. Resultado de la auditoría de fidelidad
 
-Se ejecutó `design_fidelity_check` con la referencia del dashboard y Bootstrap 5/TypeScript. La herramienta no dispone de una captura renderizada automática, por lo que la comparación pixel a pixel se sustituye por la revisión de las capturas anteriores. Se atendieron los hallazgos de documentación, alineación de breakpoints, overflow horizontal, tablas y solapamiento móvil.
+La comparación se hace con evidencia reproducible, no con una captura automática del tool:
 
-Para una nueva pasada visual, usa `npm run shots` y compara las capturas de `shots/` con las referencias. La app estática no está conectada al servidor de la herramienta de diseño.
+1. `npm run shots` genera las capturas de los cinco viewports y falla si hay overflow.
+2. `npm run qa` valida interacción, nombres accesibles, skip link, plural, duplicados y checkout.
+3. `npm run a11y` ejecuta axe-core WCAG 2.2 AA sobre rutas, carrito, modal y escenarios de error/vacío.
+4. `npm run encoding:check` impide que vuelva el mojibake en textos visibles y etiquetas ARIA.
+5. La revisión humana compara `shots/` y `docs/screenshots/` con las referencias de `refs/` a 1408×768, 1366×768, 768×1024 y 390×844.
+
+La última pasada terminó con 0 fallos de QA, 0 violaciones de axe y 0 viewports con overflow. Las correcciones de esta iteración se registran en `CHANGELOG.md`.
 
 ## 8. Criterio de entrega
 
@@ -130,8 +145,9 @@ Una entrega es aceptable cuando:
 
 1. `npm run check` pasa (incluye lint).
 2. `npm run qa` termina con 0 fallos y 0 errores de consola, también en CI.
-3. `npm run shots` termina con 0 viewports con overflow.
-4. `git diff --exit-code -- dist` no produce cambios tras el build.
-5. Las capturas revisadas a 1366×768, 768×1024 y 390×844 mantienen la estética CRT.
-6. `npm run package` genera un ZIP y su SHA-256.
-7. La documentación no tiene enlaces rotos.
+3. `npm run a11y` termina con 0 violaciones WCAG 2.2 A/AA, también en CI.
+4. `npm run shots` termina con 0 viewports con overflow.
+5. `git diff --exit-code -- dist` no produce cambios tras el build.
+6. Las capturas revisadas a 1366×768, 768×1024 y 390×844 mantienen la estética CRT.
+7. `npm run package` genera un ZIP y su SHA-256.
+8. La documentación no tiene enlaces rotos.
