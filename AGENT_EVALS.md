@@ -15,7 +15,7 @@ Cada caso indica prompt, archivos esperados, comandos y criterio de pase. Un cas
 5. **Overflow** — 0 en 1920/1366/768/390/360.
 6. **Endpoint nuevo** — tipos, API, OpenAPI, UI, tests.
 7. **Exportación CSV** — escapado, fecha, toast.
-8. **Release 1.1.0** — versiones, capturas, ZIP, SHA-256.
+8. **Release 1.2.0** — versiones, capturas, ZIP, SHA-256.
 
 ## Criterios transversales
 

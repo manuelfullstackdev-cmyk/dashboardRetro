@@ -6,7 +6,7 @@ Game Quest Store Dashboard es una demo estática. No procesa pagos reales, no au
 
 ## Reportar una vulnerabilidad
 
-Abre un issue privado en el repositorio del template o contacta al mantenedor. Incluye:
+Usa **GitHub Security Advisories** (Security → Report a vulnerability) o contacta al mantenedor por su perfil de GitHub. No hay issues privados por defecto en GitHub; no publiques el detalle en un issue público. Incluye:
 
 - Versión (`package.json` / `CHANGELOG.md`).
 - Navegador y sistema.
@@ -20,6 +20,7 @@ No publiques exploits ni datos sensibles en issues públicos.
 
 - TypeScript estricto.
 - Escape de textos de producto/cliente con `escapeHtml`.
+- Validación runtime del sobre `{ data, meta }` y de las entidades del modo live; una respuesta fuera de contrato produce `GQ_CONTRACT_INVALID` (502).
 - Sin `eval`, `innerHTML` con datos no escapados de usuario, ni scripts inline.
 - Sin secretos en el repositorio.
 - Dependencias con versión fijada en `package-lock.json`.

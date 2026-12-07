@@ -66,7 +66,7 @@ Todas las respuestas tienen la misma forma:
 }
 ```
 
-La UI usa `ApiError` (`status`, `code`, `message`, `details`) y muestra un panel de error con reintento. No se muestran stack traces.
+La UI usa `ApiError` (`status`, `code`, `message`, `details`) y muestra un panel de error con reintento. No se muestran stack traces. El cliente live valida el sobre y las entidades antes de entregarlos a la UI; si no coinciden con el contrato lanza `GQ_CONTRACT_INVALID` con estado `502`.
 
 ### Códigos
 
@@ -79,6 +79,7 @@ La UI usa `ApiError` (`status`, `code`, `message`, `details`) y muestra un panel
 | `404` | Recurso inexistente |
 | `422` | Regla de negocio (carrito vacío, stock) |
 | `500` | Error del servidor |
+| `502` | Respuesta fuera del contrato (`GQ_CONTRACT_INVALID`) |
 
 ## 3. Modelo de datos
 

@@ -13,6 +13,6 @@ Versión en `docs/` del pack de evaluaciones. El original está en [`../agent/ev
 | 5 | Corregir overflow | 0 overflow en 5 viewports |
 | 6 | Endpoint nuevo | Tipos, API, OpenAPI y UI alineados |
 | 7 | Exportar clientes CSV | Escapado, cabeceras, fecha y toast |
-| 8 | Release 1.1.0 | Versiones sincronizadas, capturas y ZIP |
+| 8 | Release 1.2.0 | Versiones sincronizadas, capturas y ZIP |
 
 Criterios transversales: no importar `data.ts` en la UI, no usar imágenes externas, no romper `prefers-reduced-motion` y no dejar TODOs sin documentar.

@@ -26,6 +26,7 @@ const includes = [
   '.editorconfig',
   '.gitignore',
   '.nvmrc',
+  'eslint.config.js',
   'AGENTS.md',
   'AGENT_EVALS.md',
   'CHANGELOG.md',

@@ -286,20 +286,29 @@ export function cartTotal(): number {
 export function addToCart(productId: string, qty = 1): void {
   const product = getProduct(productId);
   if (!product || product.stock <= 0) return;
+  const maxQty = Math.min(99, product.stock);
+  const increment = Math.max(1, Number.isFinite(qty) ? Math.floor(qty) : 1);
   const index = state.cart.findIndex((line) => line.productId === productId);
   if (index >= 0) {
     const existing = state.cart[index];
     if (existing) {
-      state.cart[index] = { productId, qty: Math.min(99, existing.qty + qty) };
+      state.cart[index] = { productId, qty: Math.min(maxQty, existing.qty + increment) };
     }
   } else {
-    state.cart = [...state.cart, { productId, qty }];
+    state.cart = [...state.cart, { productId, qty: Math.min(maxQty, increment) }];
   }
   persistState();
 }
 
 export function setCartQty(productId: string, qty: number): void {
-  const nextQty = Math.min(99, Math.max(1, Math.floor(qty)));
+  const product = getProduct(productId);
+  if (!product) return;
+  const maxQty = Math.min(99, product.stock);
+  if (maxQty <= 0) {
+    removeFromCart(productId);
+    return;
+  }
+  const nextQty = Math.min(maxQty, Math.max(1, Number.isFinite(qty) ? Math.floor(qty) : 1));
   const index = state.cart.findIndex((item) => item.productId === productId);
   if (index < 0) return;
   state.cart = state.cart.map((line, lineIndex) => (lineIndex === index ? { productId, qty: nextQty } : line));

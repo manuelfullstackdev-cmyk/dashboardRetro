@@ -4,6 +4,22 @@ Todas las versiones notables de Game Quest Store Dashboard.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado semántico.
 
+## [1.2.0] - 2026-12-07
+
+### Añadido
+
+- Validación runtime del sobre `{ data, meta }` y de las entidades del modo live; `GQ_CONTRACT_INVALID` (502) cuando el backend no cumple el contrato.
+- Tests de estado, filtros, paginación, persistencia, límite de stock, sobre live y errores de API (29 pruebas en total).
+- ESLint con flat config, script `lint` y ejecución en CI.
+- QA de navegador en CI y comprobación de que `dist/` coincide con las fuentes.
+- Texto de autor/contacto en el README y guía de reporte privado en `SECURITY.md`.
+
+### Corregido
+
+- El carrito ya no permite superar el stock disponible ni 99 unidades de un producto con menos existencias.
+- El checkout mock rechaza cantidades inválidas, productos desconocidos y stock insuficiente.
+- El `dist/` commiteado se regeneró para eliminar la deriva respecto a `src/`.
+
 ## [1.1.0] - 2026-12-07
 
 ### Añadido

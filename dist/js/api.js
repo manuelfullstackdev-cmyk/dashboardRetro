@@ -100,17 +100,87 @@ function filterClients(query) {
         return true;
     });
 }
-async function liveRequest(path, init) {
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function isMeta(value) {
+    if (!isRecord(value))
+        return false;
+    return (typeof value.total === 'number' &&
+        typeof value.page === 'number' &&
+        typeof value.pageSize === 'number' &&
+        typeof value.generatedAt === 'string');
+}
+function isArrayOf(guard) {
+    return (value) => Array.isArray(value) && value.every(guard);
+}
+function isProduct(value) {
+    return (isRecord(value) &&
+        typeof value.id === 'string' &&
+        typeof value.title === 'string' &&
+        typeof value.price === 'number' &&
+        typeof value.stock === 'number' &&
+        typeof value.platform === 'string');
+}
+function isClient(value) {
+    return (isRecord(value) &&
+        typeof value.id === 'number' &&
+        typeof value.name === 'string' &&
+        typeof value.email === 'string' &&
+        typeof value.tier === 'string');
+}
+function isOrder(value) {
+    return (isRecord(value) &&
+        typeof value.id === 'string' &&
+        typeof value.amount === 'number' &&
+        typeof value.status === 'string');
+}
+function isHistoryEvent(value) {
+    return (isRecord(value) &&
+        typeof value.id === 'string' &&
+        typeof value.title === 'string' &&
+        typeof value.detail === 'string' &&
+        typeof value.occurredAt === 'string' &&
+        (value.type === 'inventory' || value.type === 'client'));
+}
+function isDashboardData(value) {
+    if (!isRecord(value))
+        return false;
+    return (Array.isArray(value.salesSummary) &&
+        Array.isArray(value.revenueTrend) &&
+        Array.isArray(value.recentOrders) &&
+        Array.isArray(value.weeklySales) &&
+        Array.isArray(value.topGames) &&
+        Array.isArray(value.alerts));
+}
+function isReportsData(value) {
+    return (isRecord(value) &&
+        Array.isArray(value.months) &&
+        Array.isArray(value.platforms) &&
+        Array.isArray(value.files));
+}
+const isProductList = isArrayOf(isProduct);
+const isClientList = isArrayOf(isClient);
+const isOrderList = isArrayOf(isOrder);
+const isHistoryList = isArrayOf(isHistoryEvent);
+async function liveRequest(path, isValidData, init) {
     const response = await fetch(`${apiConfig.baseUrl}${path}`, {
         headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
         ...init
     });
     const payload = (await response.json().catch(() => null));
     if (!response.ok) {
-        const maybeError = payload;
-        throw new ApiError(response.status, maybeError?.error?.code ?? `HTTP_${response.status}`, maybeError?.error?.message ?? 'No fue posible completar la solicitud.', maybeError?.error?.details);
+        const maybeError = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
+        const code = maybeError && typeof maybeError.code === 'string' ? maybeError.code : `HTTP_${response.status}`;
+        const message = maybeError && typeof maybeError.message === 'string'
+            ? maybeError.message
+            : 'No fue posible completar la solicitud.';
+        throw new ApiError(response.status, code, message, maybeError?.details);
     }
-    return payload;
+    if (!isRecord(payload) || !isMeta(payload.meta) || !isValidData(payload.data)) {
+        throw new ApiError(502, 'GQ_CONTRACT_INVALID', 'La respuesta de la API no cumple el contrato esperado.', { path });
+    }
+    return { data: payload.data, meta: payload.meta };
 }
 export async function listProducts(query = {}) {
     await simulateNetwork();
@@ -126,7 +196,7 @@ export async function listProducts(query = {}) {
             params.set('status', query.status);
         params.set('page', String(query.page ?? 1));
         params.set('pageSize', String(query.pageSize ?? 100));
-        return liveRequest(`/products?${params.toString()}`);
+        return liveRequest(`/products?${params.toString()}`, isProductList);
     }
     const filtered = filterProducts(query);
     const page = query.page ?? 1;
@@ -148,7 +218,7 @@ export async function listClients(query = {}) {
             params.set('spend', query.spend);
         params.set('page', String(query.page ?? 1));
         params.set('pageSize', String(query.pageSize ?? 100));
-        return liveRequest(`/clients?${params.toString()}`);
+        return liveRequest(`/clients?${params.toString()}`, isClientList);
     }
     const filtered = filterClients(query);
     const page = query.page ?? 1;
@@ -161,7 +231,7 @@ export async function listClients(query = {}) {
 export async function getOrders() {
     await simulateNetwork();
     if (!apiConfig.useMock)
-        return liveRequest('/orders');
+        return liveRequest('/orders', isOrderList);
     return {
         data: apiConfig.scenario === 'empty' ? [] : [...ORDERS],
         meta: makeMeta(ORDERS.length, 1, 100)
@@ -170,7 +240,7 @@ export async function getOrders() {
 export async function getDashboard() {
     await simulateNetwork();
     if (!apiConfig.useMock)
-        return liveRequest('/dashboard');
+        return liveRequest('/dashboard', isDashboardData);
     const empty = apiConfig.scenario === 'empty';
     return {
         data: empty
@@ -193,7 +263,7 @@ export async function getDashboard() {
 export async function getInventoryHistory() {
     await simulateNetwork();
     if (!apiConfig.useMock)
-        return liveRequest('/inventory/history');
+        return liveRequest('/inventory/history', isHistoryList);
     const empty = apiConfig.scenario === 'empty';
     const events = empty
         ? []
@@ -214,7 +284,7 @@ export async function getInventoryHistory() {
 export async function getReports() {
     await simulateNetwork();
     if (!apiConfig.useMock)
-        return liveRequest('/reports');
+        return liveRequest('/reports', isReportsData);
     const empty = apiConfig.scenario === 'empty';
     return {
         data: empty
@@ -226,7 +296,7 @@ export async function getReports() {
 export async function createOrder(input) {
     await simulateNetwork();
     if (!apiConfig.useMock) {
-        return liveRequest('/orders', {
+        return liveRequest('/orders', isOrder, {
             method: 'POST',
             body: JSON.stringify(input)
         });
@@ -235,6 +305,28 @@ export async function createOrder(input) {
         throw new ApiError(422, 'GQ_CART_EMPTY', 'El carrito está vacío.', {
             field: 'lines'
         });
+    }
+    for (const line of input.lines) {
+        const product = PRODUCTS.find((item) => item.id === line.productId);
+        if (!product) {
+            throw new ApiError(422, 'GQ_UNKNOWN_PRODUCT', 'El producto ya no está disponible.', {
+                field: 'lines',
+                productId: line.productId
+            });
+        }
+        if (!Number.isInteger(line.qty) || line.qty < 1) {
+            throw new ApiError(422, 'GQ_INVALID_QTY', 'La cantidad del carrito no es válida.', {
+                field: 'lines',
+                productId: line.productId
+            });
+        }
+        if (line.qty > product.stock) {
+            throw new ApiError(422, 'GQ_OUT_OF_STOCK', `Solo quedan ${product.stock} unidades de ${product.title}.`, {
+                field: 'lines',
+                productId: line.productId,
+                available: product.stock
+            });
+        }
     }
     const amount = input.lines.reduce((sum, line) => {
         const product = PRODUCTS.find((item) => item.id === line.productId);

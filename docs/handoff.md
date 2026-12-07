@@ -1,6 +1,6 @@
-﻿# Handoff del template
+# Handoff del template
 
-Versión: **1.1.0**. Este documento describe qué se entrega, cómo verificarlo y cómo empaquetarlo.
+Versión: **1.2.0**. Este documento describe qué se entrega, cómo verificarlo y cómo empaquetarlo.
 
 ## 1. Contenido
 
@@ -47,8 +47,8 @@ Comprobaciones mínimas:
 1. `npm run check` termina sin errores.
 2. `npm run shots` termina con **0 viewports con desbordamiento**.
 3. `npm run qa` termina con **0 fallos** y **0 errores de consola**.
-4. `dist/game-quest-store-dashboard-1.1.0.zip` existe.
-5. El SHA-256 de `dist/game-quest-store-dashboard-1.1.0.zip.sha256` coincide con el ZIP.
+4. `dist/game-quest-store-dashboard-1.2.0.zip` existe.
+5. El SHA-256 de `dist/game-quest-store-dashboard-1.2.0.zip.sha256` coincide con el ZIP.
 6. `docs/screenshots/` tiene las capturas finales.
 7. La app se abre en `http://127.0.0.1:4173/#/dashboard` sin backend.
 
@@ -61,8 +61,8 @@ npm run package
 Salida:
 
 ```text
-dist/game-quest-store-dashboard-1.1.0.zip
-dist/game-quest-store-dashboard-1.1.0.zip.sha256
+dist/game-quest-store-dashboard-1.2.0.zip
+dist/game-quest-store-dashboard-1.2.0.zip.sha256
 ```
 
 El ZIP incluye `package-lock.json`, `dist/js`, `docs/screenshots`, `agent/` y `.github/`. El hash se publica junto al archivo; no se incluye dentro del ZIP para evitar recursión.

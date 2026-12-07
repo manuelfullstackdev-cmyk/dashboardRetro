@@ -3,7 +3,7 @@
 [![Demo en vivo](https://img.shields.io/badge/DEMO-EN%20VIVO-58e1d1?style=flat-square)](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)
 [![CI](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f4c97e.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/Release-v1.1.0-f4c97e.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/releases/tag/v1.1.0)
+[![Release](https://img.shields.io/badge/Release-v1.2.0-f4c97e.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/releases/tag/v1.2.0)
 
 **Demo en vivo:** [manuelfullstackdev-cmyk.github.io/dashboardRetro](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)  
 **404 retro:** [manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html)
@@ -152,15 +152,20 @@ No hay framework de UI adicional: Bootstrap 5 aporta grid, modales, offcanvas, d
 | `npm run dev` | Servidor estático en `127.0.0.1:4173` |
 | `npm run build` | Compila TypeScript a `dist/js` |
 | `npm run typecheck` | Comprueba tipos sin emitir |
-| `npm test` | Build + pruebas de `node:test` |
-| `npm run check` | Typecheck + docs + tests |
+| `npm run lint` | ESLint sobre fuentes, scripts y tests |
+| `npm test` | Build + 29 pruebas de `node:test` |
+| `npm run check` | Typecheck + lint + docs + tests |
 | `npm run docs:check` | Verifica enlaces, versión y archivos obligatorios |
 | `npm run shots` | Capturas de 5 viewports y auditoría de overflow |
 | `npm run qa` | Smoke test funcional con Puppeteer |
 | `npm run check:live` | Verifica Pages, OG image, 404 y release (URL publicada) |
 | `npm run package` | Genera el ZIP de handoff en `dist/` |
 
-La release se publica automáticamente al subir un tag `v*`; el workflow `.github/workflows/release.yml` ejecuta build, tests, empaquetado y adjunta el ZIP + `.sha256` al release.
+La release se publica automáticamente al subir un tag `v*`; el workflow `.github/workflows/release.yml` ejecuta build, tests, empaquetado y adjunta el ZIP + `.sha256` al release. El workflow **CI** ejecuta además lint, QA de navegador y una comprobación de que `dist/` coincide con las fuentes.
+
+## Autor
+
+**Manuel Fernández** · [github.com/manuelfullstackdev-cmyk](https://github.com/manuelfullstackdev-cmyk) · [demo en vivo](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)
 
 ## Accesibilidad
 

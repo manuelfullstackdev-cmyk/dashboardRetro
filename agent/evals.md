@@ -46,7 +46,7 @@ Cada evaluación se puede ejecutar en una sesión nueva con el repositorio. El a
 
 ## Eval 8 · Handoff
 
-**Prompt:** Prepara una release 1.1.0 con changelog, capturas y ZIP.
+**Prompt:** Prepara una release 1.2.0 con changelog, capturas y ZIP.
 
 **Pasa si:** versión sincronizada en package.json, package-lock, version.ts y CHANGELOG; `docs:check` pasa; el ZIP contiene docs/screenshots y dist/js; el SHA-256 se genera.
 

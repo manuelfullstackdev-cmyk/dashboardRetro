@@ -1,6 +1,6 @@
 {
   "name": "game-quest-store-dashboard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Dashboard retro CRT para Game Quest Store: Bootstrap 5, TypeScript estricto, datos demo y diseno responsivo.",
@@ -12,9 +12,10 @@
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node tests/utils.test.mjs && node tests/domain.test.mjs && node tests/render.test.mjs",
+    "lint": "eslint .",
+    "test": "npm run build && node tests/utils.test.mjs && node tests/domain.test.mjs && node tests/render.test.mjs && node tests/state.test.mjs && node tests/api.test.mjs",
     "docs:check": "node scripts/check-docs.mjs",
-    "check": "npm run typecheck && npm run docs:check && npm test",
+    "check": "npm run typecheck && npm run lint && npm run docs:check && npm test",
     "shots": "node scripts/screenshots.mjs",
     "qa": "node scripts/qa.mjs",
     "check:live": "node scripts/check-live.mjs",
@@ -30,8 +31,12 @@
   ],
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
     "fflate": "^0.8.4",
+    "globals": "^15.15.0",
     "puppeteer-core": "^26.0.0",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

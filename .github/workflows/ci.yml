@@ -12,7 +12,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,11 +29,28 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
       - name: Documentation
         run: npm run docs:check
 
       - name: Tests
         run: npm test
+
+      - name: Committed build is current
+        run: git diff --exit-code -- dist
+
+      - name: Browser QA
+        run: |
+          npm run dev > /tmp/game-quest-dev.log 2>&1 &
+          echo $! > /tmp/game-quest-dev.pid
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run qa
+          kill "$(cat /tmp/game-quest-dev.pid)" || true
 
       - name: Package handoff
         run: npm run package

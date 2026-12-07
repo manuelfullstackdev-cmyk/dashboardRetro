@@ -14,10 +14,11 @@ La aplicación es estática. Bootstrap 5 pone la base; el resto es CSS y TypeScr
 npm install
 npm run dev        # http://127.0.0.1:4173/#/dashboard
 npm run typecheck
+npm run lint       # ESLint
 npm run build
 npm test
 npm run docs:check
-npm run check      # typecheck + docs + tests
+npm run check      # typecheck + lint + docs + tests
 npm run shots      # requiere Chrome/Edge; genera shots/
 npm run qa         # smoke test funcional; requiere servidor en 4173
 npm run package    # ZIP de handoff
@@ -54,6 +55,8 @@ src/ts/ui/cover.ts          generación de portadas SVG por tema
 src/ts/ui/sprites.ts        sprites pixel y teclado/elfo
 src/ts/ui/charts.ts         gráficos SVG (barras, línea, pastel, apilado)
 src/ts/views/*.ts           plantillas por ruta
+tests/*.test.mjs            utilidades, dominio, render, estado y API
+eslint.config.js            reglas de lint (flat config)
 assets/css/theme.css        escena CRT, dock, iconos, periféricos
 assets/css/app.css          chrome de la app, paneles, tarjetas, tablas, modales
 assets/css/responsive.css   kiosco, container queries y viewports
@@ -67,7 +70,7 @@ assets/css/responsive.css   kiosco, container queries y viewports
 4. Las vistas reciben el estado y devuelven HTML.
 5. Los eventos de `main.ts` mutan `state` y vuelven a renderizar la zona necesaria.
 
-Errores: `ApiError` con `status`, `code`, `message` y `details`. La UI los muestra con `renderErrorState` y un botón de reintento. No muestres stack traces ni detalles internos.
+Errores: `ApiError` con `status`, `code`, `message` y `details`. La UI los muestra con `renderErrorState` y un botón de reintento. No muestres stack traces ni detalles internos. El modo live valida el sobre `{ data, meta }` y las entidades con type guards; una respuesta fuera de contrato lanza `GQ_CONTRACT_INVALID` (502).
 
 ## 6. Convenciones visuales
 
@@ -99,7 +102,7 @@ npm run shots
 npm run qa
 ```
 
-`shots` debe terminar con 0 viewports con desbordamiento. `qa` debe terminar con 0 fallos y 0 errores de consola. Revisa visualmente al menos 1366×768, 768×1024 y 390×844.
+`shots` debe terminar con 0 viewports con desbordamiento. `qa` debe terminar con 0 fallos y 0 errores de consola. Revisa visualmente al menos 1366×768, 768×1024 y 390×844. CI ejecuta typecheck, lint, docs, tests, QA de navegador y `git diff --exit-code -- dist`.
 
 ## 9. Documentación
 
@@ -123,7 +126,7 @@ Si cambias comportamiento, actualiza el documento correspondiente:
 - No hay backend real; el modo live espera el contrato documentado.
 - El PDF de reportes es una simulación: se descarga un CSV equivalente.
 - Las portadas son arte original, no imágenes de los juegos reales.
-- El checkout no cobra: crea un pedido demo y vacía el carrito.
+- El checkout no cobra: valida stock, crea un pedido demo y vacía el carrito; no descuenta stock ni inserta el pedido en `state.orders`.
 - El CRT apagado obliga a usar el standby o el botón POWER del dock; no hay persistencia del estado de encendido.
 - La escena está pensada para navegadores con container queries; en navegadores antiguos el layout degrada a una columna.
 
@@ -140,7 +143,7 @@ El pack de evaluación vive en `agent/evals.md`, `agent/evals.json`, `AGENT_EVAL
 | 5 | Overflow | 0 en 5 viewports |
 | 6 | Endpoint nuevo | Tipos, API, OpenAPI, UI |
 | 7 | CSV | Escapado, fecha, toast |
-| 8 | Release 1.1.0 | Versiones, capturas, ZIP, SHA-256 |
+| 8 | Release 1.2.0 | Versiones, capturas, ZIP, SHA-256 |
 
 Al cerrar una tarea, ejecuta el caso correspondiente y registra la evidencia en el PR o en la conversación.
 

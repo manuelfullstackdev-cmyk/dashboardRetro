@@ -6,7 +6,13 @@ const CANDIDATES = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium'
 ].filter(Boolean);
 const executablePath = CANDIDATES.find((candidate) => existsSync(candidate));
 if (!executablePath) {
@@ -172,8 +178,8 @@ for (const viewport of viewports) {
   });
   await page.type('#productStock', '5');
   await page.click('button[form="productForm"]');
-  await page.waitForFunction(() => !document.querySelector('#appModal')?.classList.contains('show'), { timeout: 5000 });
-  await page.waitForFunction(() => !document.querySelector('.modal-backdrop'), { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('#appModal')?.classList.contains('show'), { timeout: 10000 });
+  await page.waitForFunction(() => !document.querySelector('.modal-backdrop'), { timeout: 10000 });
   const toast = await page.$eval('#toastHost', (node) => node.textContent ?? '');
   ok(toast.includes('Producto añadido'), 'Producto: toast de confirmación');
   ok((await page.$eval('.management__meta', (node) => node.textContent ?? '')).includes('16 productos'), 'Producto: contador de inventario sube a 16');

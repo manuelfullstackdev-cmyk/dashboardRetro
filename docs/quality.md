@@ -6,10 +6,11 @@ Este documento reúne la evidencia de calidad de la entrega y las desviaciones c
 
 ```bash
 npm run typecheck   # TypeScript estricto
+npm run lint        # ESLint (fuentes, scripts y tests)
 npm run build       # tsc -> dist/js
-npm test            # utilidades, dominio y render
+npm test            # utilidades, dominio, render, estado y API
 npm run docs:check  # enlaces, archivos y versión
-npm run check       # los tres anteriores
+npm run check       # typecheck + lint + docs + tests
 npm run shots       # 5 viewports + overflow (Chrome/Edge)
 npm run qa          # smoke test funcional (servidor encendido)
 npm run check:live  # Pages, OG 1200x630, 404, assets y release
@@ -57,12 +58,15 @@ Cada captura registra `innerWidth`, `docScrollWidth`, `#app`, `#screen` y `#view
 - `tests/utils.test.mjs`: dinero, fechas, CSV, stock, clamp.
 - `tests/domain.test.mjs`: 15 productos, 12 visibles, SKUs únicos, integridad de pedidos, dashboard y reportes.
 - `tests/render.test.mjs`: portadas SVG, gráficos, teclado, elfo y sprites.
+- `tests/state.test.mjs`: búsqueda, filtros, paginación, persistencia y límite de stock del carrito.
+- `tests/api.test.mjs`: sobre live válido, rechazo de contrato inválido, esquema de error y checkout con stock.
+- Total: 29 pruebas; `npm test` compila antes de ejecutarlas.
 
 ### QA de navegador
 
 `scripts/qa.mjs` comprueba:
 
-- 5 viewports × rutas principales, sin overflow horizontal.
+- 5 viewports × rutas principales, sin overflow horizontal; se ejecuta también en CI con Chrome de Ubuntu.
 - `h1`, titlebar, `#view`, botones con nombre accesible y ausencia de IDs duplicados.
 - Búsqueda, limpieza, añadir al carrito, modal, filtro de agotados, alta de producto, power/standby.
 - Tablet con 3 columnas; móvil con 5 tabs visibles, marca compacta y drawer de filtros.
@@ -124,9 +128,10 @@ Para una nueva pasada visual, usa `npm run shots` y compara las capturas de `sho
 
 Una entrega es aceptable cuando:
 
-1. `npm run check` pasa.
-2. `npm run qa` termina con 0 fallos y 0 errores de consola.
+1. `npm run check` pasa (incluye lint).
+2. `npm run qa` termina con 0 fallos y 0 errores de consola, también en CI.
 3. `npm run shots` termina con 0 viewports con overflow.
-4. Las capturas revisadas a 1366×768, 768×1024 y 390×844 mantienen la estética CRT.
-5. `npm run package` genera un ZIP y su SHA-256.
-6. La documentación no tiene enlaces rotos.
+4. `git diff --exit-code -- dist` no produce cambios tras el build.
+5. Las capturas revisadas a 1366×768, 768×1024 y 390×844 mantienen la estética CRT.
+6. `npm run package` genera un ZIP y su SHA-256.
+7. La documentación no tiene enlaces rotos.
