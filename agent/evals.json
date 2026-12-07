@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "description": "Evaluaciones reproducibles para agentes de Game Quest Store Dashboard",
+  "evals": [
+    {
+      "id": "add-game",
+      "prompt": "Añade un juego indie visible llamado Neon Drift con portada robot, precio 24.99 y stock 18.",
+      "files": ["src/ts/data.ts", "tests/domain.test.mjs"],
+      "pass": ["npm run check", "npm run qa", "aparece en tienda e inventario"]
+    },
+    {
+      "id": "new-view",
+      "prompt": "Añade una vista Campañas con tabla demo, nav y responsive.",
+      "files": ["src/ts/types.ts", "src/ts/state.ts", "src/ts/views", "src/ts/ui/shell.ts"],
+      "pass": ["npm run check", "h1 presente", "1366 y 390 sin overflow"]
+    },
+    {
+      "id": "error-state",
+      "prompt": "Muestra error 500 con reintento al usar ?scenario=error.",
+      "files": ["src/ts/api.ts", "src/ts/main.ts", "src/ts/ui/shell.ts"],
+      "pass": ["panel de error", "reintento funcional", "sin errores de consola"]
+    },
+    {
+      "id": "a11y-cart",
+      "prompt": "Revisa la accesibilidad del carrito móvil.",
+      "files": ["src/ts/main.ts", "src/ts/ui/shell.ts", "assets/css/app.css"],
+      "pass": ["foco atrapado", "cierre accesible", "total anunciado"]
+    },
+    {
+      "id": "overflow",
+      "prompt": "Corrige el overflow horizontal en los cinco viewports.",
+      "files": ["assets/css/responsive.css", "scripts/screenshots.mjs"],
+      "pass": ["npm run shots con 0 overflow"]
+    },
+    {
+      "id": "endpoint",
+      "prompt": "Añade GET /campaigns a tipos, API, OpenAPI y UI.",
+      "files": ["src/ts/types.ts", "src/ts/api.ts", "docs/openapi.yaml"],
+      "pass": ["tipos y spec alineados", "mock funcional", "docs actualizadas"]
+    },
+    {
+      "id": "csv",
+      "prompt": "Exporta clientes filtrados a CSV.",
+      "files": ["src/ts/main.ts", "src/ts/utils.ts"],
+      "pass": ["escapado correcto", "cabeceras", "toast"]
+    },
+    {
+      "id": "release",
+      "prompt": "Prepara la release 1.1.0 con capturas y ZIP.",
+      "files": ["package.json", "src/ts/version.ts", "CHANGELOG.md"],
+      "pass": ["docs:check", "ZIP", "SHA-256"]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08070f">
+  <meta name="description" content="Game Quest Store: dashboard retro CRT para una tienda de videojuegos. Bootstrap 5, TypeScript, datos demo y diseño responsivo.">
+  <title>Game Quest Store · Dashboard retro</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preload" href="assets/fonts/PixelifySans-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/PixelifySans-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Saltar al contenido</a>
+
+  <div class="room">
+    <div class="stage" id="stage">
+      <div class="stage__wall" aria-hidden="true"></div>
+      <div class="desk" aria-hidden="true">
+        <span class="desk__grain"></span>
+        <span class="desk__reflection"></span>
+      </div>
+
+      <div class="console" aria-hidden="true">
+        <div class="console__top"><span class="console__slot"></span></div>
+        <div class="console__body">
+          <span class="console__led"></span>
+          <span class="console__button"></span>
+          <span class="console__button console__button--b"></span>
+        </div>
+        <span class="console__cable"></span>
+      </div>
+
+      <div class="monitor" id="monitor">
+        <div class="monitor__wood">
+          <div class="monitor__face">
+            <div class="monitor__screen-frame">
+              <div class="screen" id="screen">
+                <div class="app" id="app">
+                  <div class="boot" role="status" aria-live="polite">
+                    <span class="boot__brand">GAME QUEST</span>
+                    <span class="boot__sub">CRT-OS 1.0</span>
+                    <span class="boot__bar"><span></span></span>
+                    <span class="boot__text">CARGANDO SISTEMA...</span>
+                  </div>
+                </div>
+                <button type="button" class="cart-fab" id="cartFab" data-action="open-cart" aria-label="Abrir carrito">
+                  <span class="pixel-icon icon-cart" aria-hidden="true"></span>
+                  <span class="cart-fab__label">CARRITO</span>
+                  <span class="cart-fab__count" id="cartFabCount">0</span>
+                </button>
+                <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
+                <div class="osd" id="osd" aria-hidden="true"></div>
+                <div class="standby" id="standby" role="button" tabindex="0" aria-label="Encender el monitor" hidden>
+                  <span class="standby__btn" aria-hidden="true"><span class="pixel-icon icon-power"></span></span>
+                  <p>SEÑAL PERDIDA</p>
+                  <small>PULSA PARA ENCENDER</small>
+                </div>
+                <div class="screen__glass" aria-hidden="true"></div>
+                <div class="screen__scanlines" aria-hidden="true"></div>
+                <div class="screen__glare" aria-hidden="true"></div>
+              </div>
+            </div>
+            <aside class="dock" id="controlDock" aria-label="Controles del monitor">
+              <div class="dock__inner" id="dockContent"></div>
+            </aside>
+          </div>
+        </div>
+        <span class="monitor__foot monitor__foot--left" aria-hidden="true"></span>
+        <span class="monitor__foot monitor__foot--right" aria-hidden="true"></span>
+      </div>
+
+      <div class="keyboard" aria-hidden="true">
+        <div class="keyboard__deck">
+          <div class="keyboard__keys" id="keyboardKeys"></div>
+          <span class="keyboard__led"></span>
+        </div>
+        <span class="keyboard__cable"></span>
+      </div>
+
+      <div class="mouse" aria-hidden="true">
+        <span class="mouse__body">
+          <span class="mouse__line"></span>
+          <span class="mouse__wheel"></span>
+        </span>
+        <span class="mouse__cable"></span>
+      </div>
+
+      <div class="elf" id="elfFigure" aria-hidden="true"></div>
+
+      <div class="stage__vignette" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="appModal" tabindex="-1" aria-labelledby="appModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-retro">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="appModalTitle">GAME QUEST</h2>
+          <button type="button" class="btn-close-retro" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="appModalBody"></div>
+        <div class="modal-footer" id="appModalFooter"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end drawer-retro" tabindex="-1" id="filtersDrawer" aria-labelledby="filtersDrawerTitle">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h6" id="filtersDrawerTitle">CONTROLES Y FILTROS</h2>
+      <button type="button" class="btn-close-retro" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body" id="filtersDrawerBody"></div>
+  </div>
+
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="dist/js/main.js"></script>
+</body>
+</html>

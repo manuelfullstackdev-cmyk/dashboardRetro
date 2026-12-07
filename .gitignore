@@ -1,0 +1,12 @@
+node_modules/
+.npm-cache/
+.chrome-profile/
+.edge-profile/
+shots/
+refs/
+dom.txt
+*.log
+dist/*.zip
+dist/*.sha256
+.DS_Store
+Thumbs.db

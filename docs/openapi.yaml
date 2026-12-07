@@ -1,0 +1,764 @@
+openapi: 3.1.0
+info:
+  title: Game Quest Store API
+  version: 1.0.0
+  description: |
+    Contrato de la API para el dashboard retro Game Quest Store.
+    La demo funciona con datos mock; este documento describe el modo live.
+    Todos los importes monetarios se expresan en centavos enteros (5999 = $59.99).
+  contact:
+    name: Game Quest Store template
+    url: https://example.com/game-quest
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: https://api.example.com
+    description: API de ejemplo
+  - url: /api
+    description: Mismo origen
+tags:
+  - name: Catalog
+    description: Productos y disponibilidad
+  - name: Clients
+    description: Clientes y lealtad
+  - name: Orders
+    description: Pedidos y checkout
+  - name: Analytics
+    description: Dashboard y reportes
+  - name: Inventory
+    description: Historial de inventario
+x-price-unit: cents
+x-mock-scenarios:
+  - default
+  - empty
+  - slow
+  - error
+  - unauthorized
+x-privacy: Los datos demo usan alias y correos ficticios en example.com; en producción hay que redactar PII.
+paths:
+  /products:
+    get:
+      tags: [Catalog]
+      summary: Lista productos
+      operationId: listProducts
+      parameters:
+        - name: q
+          in: query
+          description: Texto libre sobre título, género o tags
+          schema:
+            type: string
+            maxLength: 80
+        - name: category
+          in: query
+          description: Categoría del catálogo
+          schema:
+            type: string
+        - name: platform
+          in: query
+          schema:
+            $ref: '#/components/schemas/Platform'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ok, low, out]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+      responses:
+        '200':
+          description: Productos paginados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /clients:
+    get:
+      tags: [Clients]
+      summary: Lista clientes
+      operationId: listClients
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 80
+        - name: tier
+          in: query
+          schema:
+            $ref: '#/components/schemas/LoyaltyTier'
+        - name: spend
+          in: query
+          description: Rango de gasto
+          schema:
+            type: string
+            enum: [low, mid, high]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+      responses:
+        '200':
+          description: Clientes paginados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /orders:
+    get:
+      tags: [Orders]
+      summary: Lista pedidos recientes
+      operationId: listOrders
+      responses:
+        '200':
+          description: Pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Orders]
+      summary: Crea un pedido demo
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderInput'
+      responses:
+        '201':
+          description: Pedido creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /dashboard:
+    get:
+      tags: [Analytics]
+      summary: KPIs y series del dashboard
+      operationId: getDashboard
+      responses:
+        '200':
+          description: Datos agregados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reports:
+    get:
+      tags: [Analytics]
+      summary: Reportes y archivos disponibles
+      operationId: getReports
+      responses:
+        '200':
+          description: Reportes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /inventory/history:
+    get:
+      tags: [Inventory]
+      summary: Historial de movimientos de inventario
+      description: Reservado para producción. La demo deriva el historial del estado actual.
+      operationId: listInventoryHistory
+      responses:
+        '200':
+          description: Movimientos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  responses:
+    BadRequest:
+      description: Solicitud inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Sesión no autorizada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Recurso inexistente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Regla de negocio incumplida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Error interno
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Meta:
+      type: object
+      additionalProperties: false
+      required: [total, page, pageSize, generatedAt]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        generatedAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: GQ_STOCK_EMPTY
+            message:
+              type: string
+              example: El producto no tiene stock.
+            details:
+              type: object
+              additionalProperties: true
+    Platform:
+      type: string
+      enum: [Switch, PC, PS5, Xbox, SNES, Genesis, Arcade]
+    Genre:
+      type: string
+      enum: [Acción, RPG, Aventura, Clásicos, Indie]
+    LoyaltyTier:
+      type: string
+      enum: [Bronze, Silver, Gold, Platinum]
+    OrderStatus:
+      type: string
+      enum: [Pagado, Pendiente, Reembolsado]
+    CoverTheme:
+      type: string
+      enum: [space, knight, dungeon, shooter, adventure, platform, clock, castle, fighter, speed, crystal, robot, forest, racing]
+    CoverLogo:
+      type: object
+      additionalProperties: false
+      required: [lines, align, tone]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: string
+            maxLength: 24
+        align:
+          type: string
+          enum: [left, center, right, bottom]
+        tone:
+          type: string
+          enum: [gold, cream, cyan, green, red]
+        size:
+          type: string
+          enum: [md, sm, xs]
+    Product:
+      type: object
+      additionalProperties: false
+      required: [id, sku, title, price, platform, genre, tags, stock, cover, logo, releaseYear, rating, sold, storeVisible]
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+          pattern: '^[0-9]{3,4}$'
+        title:
+          type: string
+          maxLength: 64
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Precio en centavos
+        platform:
+          $ref: '#/components/schemas/Platform'
+        genre:
+          $ref: '#/components/schemas/Genre'
+        tags:
+          type: array
+          items:
+            type: string
+        stock:
+          type: integer
+          minimum: 0
+        cover:
+          $ref: '#/components/schemas/CoverTheme'
+        logo:
+          $ref: '#/components/schemas/CoverLogo'
+        releaseYear:
+          type: integer
+          minimum: 1970
+          maximum: 2035
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        sold:
+          type: integer
+          minimum: 0
+        storeVisible:
+          type: boolean
+    Client:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, tier, totalSpent, registeredAt, orders, lastOrder, active]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          description: Correo ficticio de la demo (example.com). Redactar PII en producción.
+        tier:
+          $ref: '#/components/schemas/LoyaltyTier'
+        totalSpent:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total gastado en centavos
+        registeredAt:
+          type: string
+          format: date
+        orders:
+          type: integer
+          minimum: 0
+        lastOrder:
+          type: string
+          format: date
+        active:
+          type: boolean
+    Order:
+      type: object
+      additionalProperties: false
+      required: [id, user, productId, productTitle, amount, date, status]
+      properties:
+        id:
+          type: string
+        user:
+          type: string
+        productId:
+          type: string
+        productTitle:
+          type: string
+        amount:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Importe en centavos
+        date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+    ChartPoint:
+      type: object
+      additionalProperties: false
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+    PieSlice:
+      type: object
+      additionalProperties: false
+      required: [label, value, color]
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+          minimum: 0
+          maximum: 100
+        color:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+    WeeklySale:
+      type: object
+      additionalProperties: false
+      required: [label, online, retail, refunds]
+      properties:
+        label:
+          type: string
+        online:
+          type: number
+        retail:
+          type: number
+        refunds:
+          type: number
+    TopGame:
+      type: object
+      additionalProperties: false
+      required: [productId, sold]
+      properties:
+        productId:
+          type: string
+        sold:
+          type: integer
+          minimum: 0
+    Alert:
+      type: object
+      additionalProperties: false
+      required: [label, count, tone]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        tone:
+          type: string
+          enum: [warning, danger]
+    DashboardKpis:
+      type: object
+      additionalProperties: false
+      required: [avgRevenue, conversion, activeUsers]
+      properties:
+        avgRevenue:
+          type: integer
+          format: int64
+          description: Ticket promedio en centavos
+        conversion:
+          type: number
+        activeUsers:
+          type: integer
+    AdminKpis:
+      type: object
+      additionalProperties: false
+      required: [salesToday, salesDelta, revenueToday, ordersToday]
+      properties:
+        salesToday:
+          type: integer
+        salesDelta:
+          type: number
+        revenueToday:
+          type: integer
+          format: int64
+        ordersToday:
+          type: integer
+    DashboardData:
+      type: object
+      additionalProperties: false
+      required: [salesSummary, salesTotal, revenueTrend, pie, registrations, recentOrders, kpis, adminKpis, weeklySales, topGames, alerts]
+      properties:
+        salesSummary:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartPoint'
+        salesTotal:
+          type: integer
+          format: int64
+        revenueTrend:
+          type: array
+          items:
+            type: number
+        pie:
+          type: array
+          items:
+            $ref: '#/components/schemas/PieSlice'
+        registrations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartPoint'
+        recentOrders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        kpis:
+          $ref: '#/components/schemas/DashboardKpis'
+        adminKpis:
+          $ref: '#/components/schemas/AdminKpis'
+        weeklySales:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklySale'
+        topGames:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopGame'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+    MonthReport:
+      type: object
+      additionalProperties: false
+      required: [month, revenue, orders, avgTicket, growth]
+      properties:
+        month:
+          type: string
+        revenue:
+          type: integer
+          format: int64
+        orders:
+          type: integer
+        avgTicket:
+          type: integer
+          format: int64
+        growth:
+          type: number
+    PlatformShare:
+      type: object
+      additionalProperties: false
+      required: [platform, share, revenue]
+      properties:
+        platform:
+          $ref: '#/components/schemas/Platform'
+        share:
+          type: integer
+          minimum: 0
+          maximum: 100
+        revenue:
+          type: integer
+          format: int64
+    ReportFile:
+      type: object
+      additionalProperties: false
+      required: [id, name, period, generatedAt, format, rows]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        period:
+          type: string
+        generatedAt:
+          type: string
+          format: date
+        format:
+          type: string
+          enum: [CSV, PDF]
+        rows:
+          type: integer
+          minimum: 0
+    ReportsData:
+      type: object
+      additionalProperties: false
+      required: [months, platforms, files, totalRevenue, totalOrders, avgGrowth]
+      properties:
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthReport'
+        platforms:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformShare'
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportFile'
+        totalRevenue:
+          type: integer
+          format: int64
+        totalOrders:
+          type: integer
+        avgGrowth:
+          type: number
+    CartLine:
+      type: object
+      additionalProperties: false
+      required: [productId, qty]
+      properties:
+        productId:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+    CreateOrderInput:
+      type: object
+      additionalProperties: false
+      required: [lines, customer]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CartLine'
+        customer:
+          type: string
+          maxLength: 80
+    HistoryEvent:
+      type: object
+      additionalProperties: false
+      required: [id, type, title, detail, occurredAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [inventory, client]
+        title:
+          type: string
+        detail:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        delta:
+          type: number
+        entityId:
+          type: string
+    ProductList:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ClientList:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Client'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    OrderList:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    OrderResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/Order'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    DashboardResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/DashboardData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ReportsResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/ReportsData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    HistoryList:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEvent'
+        meta:
+          $ref: '#/components/schemas/Meta'
+

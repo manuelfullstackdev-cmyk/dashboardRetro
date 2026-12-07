@@ -1,0 +1,36 @@
+{
+  "name": "game-quest-store-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard retro CRT para Game Quest Store: Bootstrap 5, TypeScript estricto, datos demo y diseno responsivo.",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node tests/utils.test.mjs && node tests/domain.test.mjs && node tests/render.test.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
+    "check": "npm run typecheck && npm run docs:check && npm test",
+    "shots": "node scripts/screenshots.mjs",
+    "qa": "node scripts/qa.mjs",
+    "package": "node scripts/package.mjs"
+  },
+  "keywords": [
+    "dashboard",
+    "bootstrap-5",
+    "typescript",
+    "retro",
+    "pixel-art",
+    "crt"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "fflate": "^0.8.4",
+    "puppeteer-core": "^26.0.0",
+    "typescript": "^5.7.3"
+  }
+}

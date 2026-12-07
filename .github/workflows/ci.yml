@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Documentation
+        run: npm run docs:check
+
+      - name: Tests
+        run: npm test
+
+      - name: Package handoff
+        run: npm run package
+
+      - name: Upload handoff
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-quest-store-handoff
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
