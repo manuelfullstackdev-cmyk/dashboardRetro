@@ -13,6 +13,8 @@ const includes = [
   'index.html',
   '404.html',
   '.nojekyll',
+  'robots.txt',
+  'sitemap.xml',
   'assets',
   'dist/js',
   'docs',

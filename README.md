@@ -3,7 +3,7 @@
 [![Demo en vivo](https://img.shields.io/badge/DEMO-EN%20VIVO-58e1d1?style=flat-square)](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)
 [![CI](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f4c97e.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-f4c97e.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-f4c97e.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/releases/tag/v1.1.0)
 
 **Demo en vivo:** [manuelfullstackdev-cmyk.github.io/dashboardRetro](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)  
 **404 retro:** [manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html)
@@ -116,8 +116,11 @@ Más evidencia en [`docs/quality.md`](docs/quality.md). Las capturas se generan 
 ## Arquitectura
 
 ```text
-index.html                  shell HTML, CRT, modales, offcanvas
+index.html                  shell HTML, CRT, modales, offcanvas y metadatos sociales
+404.html                    página “SEÑAL PERDIDA” para GitHub Pages
+robots.txt / sitemap.xml    SEO de la landing pública
 assets/
+  img/og-image.jpg          tarjeta social 1200×630
   css/theme.css             escena, pantalla, dock, iconos, accesorios
   css/app.css               chrome, vistas, componentes y estados
   css/responsive.css        kiosco, container queries y viewports
@@ -154,6 +157,7 @@ No hay framework de UI adicional: Bootstrap 5 aporta grid, modales, offcanvas, d
 | `npm run docs:check` | Verifica enlaces, versión y archivos obligatorios |
 | `npm run shots` | Capturas de 5 viewports y auditoría de overflow |
 | `npm run qa` | Smoke test funcional con Puppeteer |
+| `npm run check:live` | Verifica Pages, OG image, 404 y release (URL publicada) |
 | `npm run package` | Genera el ZIP de handoff en `dist/` |
 
 La release se publica automáticamente al subir un tag `v*`; el workflow `.github/workflows/release.yml` ejecuta build, tests, empaquetado y adjunta el ZIP + `.sha256` al release.

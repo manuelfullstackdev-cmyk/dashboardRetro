@@ -12,7 +12,14 @@ npm run docs:check  # enlaces, archivos y versión
 npm run check       # los tres anteriores
 npm run shots       # 5 viewports + overflow (Chrome/Edge)
 npm run qa          # smoke test funcional (servidor encendido)
+npm run check:live  # Pages, OG 1200x630, 404, assets y release
 npm run package     # ZIP de handoff
+```
+
+`check:live` consulta la URL publicada y GitHub Releases. Para probar localmente:
+
+```bash
+LIVE_URL=http://127.0.0.1:4174/dashboardRetro/ EXPECT_CANONICAL=0 EXPECT_RELEASE=0 npm run check:live
 ```
 
 `shots` y `qa` requieren `npm run dev` en otra terminal y un navegador Chromium. `CHROME_PATH` permite indicar el ejecutable.

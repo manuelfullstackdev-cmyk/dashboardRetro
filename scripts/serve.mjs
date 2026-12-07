@@ -5,6 +5,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 const root = resolve(process.cwd());
 const port = Number(process.env.PORT ?? 4173);
 const host = process.env.HOST ?? '127.0.0.1';
+const basePath = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -24,8 +25,16 @@ const MIME = {
   '.md': 'text/markdown; charset=utf-8'
 };
 
-function safePath(urlPath) {
+function stripBase(urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0] ?? '/');
+  if (!basePath) return decoded;
+  if (decoded === basePath) return '/';
+  if (decoded.startsWith(`${basePath}/`)) return decoded.slice(basePath.length);
+  return decoded;
+}
+
+function safePath(urlPath) {
+  const decoded = stripBase(urlPath);
   const clean = normalize(decoded).replace(/^([.][.][/\\])+/, '');
   const absolute = join(root, clean);
   if (absolute !== root && !absolute.startsWith(root + sep)) return null;
@@ -44,8 +53,18 @@ const server = createServer((req, res) => {
     filePath = join(filePath, 'index.html');
   }
   if (!existsSync(filePath)) {
-    // SPA fallback for extension-less paths.
-    filePath = join(root, 'index.html');
+    const notFound = join(root, '404.html');
+    res.writeHead(404, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff'
+    });
+    if (existsSync(notFound)) {
+      createReadStream(notFound).pipe(res);
+    } else {
+      res.end('404');
+    }
+    return;
   }
   const type = MIME[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
   res.writeHead(200, {
@@ -57,6 +76,7 @@ const server = createServer((req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Game Quest Store listo en http://${host}:${port}/`);
+  const suffix = basePath ? `${basePath}/` : '/';
+  console.log(`Game Quest Store listo en http://${host}:${port}${suffix}`);
   console.log('Rutas: #/dashboard  #/inventario  #/ventas  #/clientes  #/reportes  #/tienda');
 });

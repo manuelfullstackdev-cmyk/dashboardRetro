@@ -4,6 +4,23 @@ Todas las versiones notables de Game Quest Store Dashboard.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado semántico.
 
+## [1.1.0] - 2026-12-07
+
+### Añadido
+
+- Tarjeta social Open Graph/Twitter con `assets/img/og-image.jpg` a 1200×630 y metadatos canónicos.
+- Página `404.html` retro “SEÑAL PERDIDA” para GitHub Pages.
+- `robots.txt` y `sitemap.xml`.
+- Release automática con tag `v*`, ZIP y SHA-256 adjuntos.
+- `npm run check:live` para verificar Pages, OG, 404, assets y release.
+- Workflow **Live Check** manual y semanal.
+- Servidor local con `BASE_PATH` para reproducir la ruta `/dashboardRetro/`.
+
+### Corregido
+
+- La captura del 404 se tomó con la base path de producción y las fuentes correctas.
+- `serve.mjs` devuelve `404.html` con estado 404 en rutas inexistentes.
+
 ## [1.0.0] - 2026-12-07
 
 ### Añadido
