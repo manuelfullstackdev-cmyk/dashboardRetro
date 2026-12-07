@@ -1,5 +1,13 @@
 # GAME QUEST STORE · Dashboard retro CRT
 
+[![Demo en vivo](https://img.shields.io/badge/DEMO-EN%20VIVO-58e1d1?style=flat-square)](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)
+[![CI](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f4c97e.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-f4c97e.svg)](https://github.com/manuelfullstackdev-cmyk/dashboardRetro/releases/tag/v1.0.0)
+
+**Demo en vivo:** [manuelfullstackdev-cmyk.github.io/dashboardRetro](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/)  
+**404 retro:** [manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html)
+
 Dashboard de demostración para una tienda de videojuegos ficticia. Reproduce una escena de cuarto oscuro con un monitor CRT de madera, controles físicos de brillo/contraste, teclado, ratón, consola y una figurita pixel-art; dentro de la pantalla conviven la tienda, el dashboard analítico, inventario, ventas, clientes y reportes.
 
 **Stack:** Bootstrap 5.3.3 · TypeScript 5.7 estricto · CSS con container queries · datos demo tipados · sin bundler (solo `tsc`).
@@ -51,7 +59,9 @@ La tienda se abre desde la marca o desde el icono de tienda del panel. El botón
 - **Formularios** de alta/edición de producto y cliente con validación nativa y feedback Bootstrap.
 - **Reportes CSV** generados en el navegador; PDF marcado como simulación para el backend real.
 - **Estados** de carga, vacío, error 401/500 y modo lento.
+- **404 retro** “SEÑAL PERDIDA” para GitHub Pages.
 - **Responsive** de 360 px a 1920 px con verificación automatizada.
+- **GitHub Pages + CI + Release** con ZIP y SHA-256 automatizados.
 
 ## Datos demo y escenarios
 
@@ -99,6 +109,8 @@ La verificación visual y de overflow se puede repetir con `npm run shots` (5 vi
 | ![Tienda](docs/screenshots/desktop-store.png) | ![Dashboard tablet](docs/screenshots/tablet-dashboard.png) | ![Tienda móvil](docs/screenshots/mobile-store.png) |
 | ![Inventario](docs/screenshots/desktop-inventory.png) | ![Drawer móvil](docs/screenshots/mobile-drawer.png) | ![Dashboard móvil](docs/screenshots/mobile-dashboard.png) |
 
+**404 retro:** [ver captura](docs/screenshots/404-page.png) · [abrir página](https://manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html)
+
 Más evidencia en [`docs/quality.md`](docs/quality.md). Las capturas se generan con Puppeteer Core y Edge/Chrome en `scripts/screenshots.mjs`.
 
 ## Arquitectura
@@ -143,6 +155,8 @@ No hay framework de UI adicional: Bootstrap 5 aporta grid, modales, offcanvas, d
 | `npm run shots` | Capturas de 5 viewports y auditoría de overflow |
 | `npm run qa` | Smoke test funcional con Puppeteer |
 | `npm run package` | Genera el ZIP de handoff en `dist/` |
+
+La release se publica automáticamente al subir un tag `v*`; el workflow `.github/workflows/release.yml` ejecuta build, tests, empaquetado y adjunta el ZIP + `.sha256` al release.
 
 ## Accesibilidad
 

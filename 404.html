@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08070f">
+  <meta name="robots" content="noindex">
+  <title>404 · Señal perdida · Game Quest Store</title>
+  <link rel="icon" type="image/svg+xml" href="/dashboardRetro/assets/img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pixelify Sans';
+      src: url('/dashboardRetro/assets/fonts/PixelifySans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Pixelify Sans';
+      src: url('/dashboardRetro/assets/fonts/PixelifySans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Press Start 2P';
+      src: url('/dashboardRetro/assets/fonts/PressStart2P-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    :root {
+      --bg: #05040a;
+      --screen: #1a172d;
+      --panel: #211e38;
+      --line: #5d4e80;
+      --gold: #f4c97e;
+      --cream: #f7f1e1;
+      --muted: #aaa1c0;
+      --teal: #58e1d1;
+      --red: #ef5b52;
+      --pixel: 'Pixelify Sans', 'Courier New', monospace;
+      --block: 'Press Start 2P', 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #05040a; color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(12px, 3vw, 34px);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(88, 225, 209, 0.12), transparent 46%),
+        radial-gradient(ellipse at 50% 110%, rgba(117, 69, 47, 0.22), transparent 62%),
+        linear-gradient(180deg, #08070f, #030309);
+      color: var(--cream);
+      font-family: var(--pixel);
+      overflow-x: hidden;
+    }
+    .monitor {
+      width: min(860px, 94vw);
+      padding: clamp(10px, 2.2vw, 24px);
+      border: 1px solid #1a0d08;
+      border-radius: clamp(14px, 2.4vw, 26px);
+      background:
+        linear-gradient(180deg, rgba(255, 218, 176, 0.22), transparent 12%, transparent 86%, rgba(0, 0, 0, 0.48)),
+        repeating-linear-gradient(91deg, transparent 0 18px, rgba(30, 13, 8, 0.28) 18px 20px),
+        repeating-linear-gradient(88deg, #5d3726 0 10px, #6b402b 10px 19px, #49291d 19px 28px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 212, 168, 0.35),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.8),
+        0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .bezel {
+      padding: clamp(7px, 1.4vw, 14px);
+      border-radius: clamp(8px, 1.6vw, 16px);
+      background: linear-gradient(145deg, #d6d4c0, #77786f 30%, #b9b7a5 55%, #3d3e39 100%);
+      box-shadow: inset 0 0 0 1px #0b0b0d, 0 0 26px rgba(88, 225, 209, 0.18);
+    }
+    .screen {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 6vw, 70px) clamp(18px, 5vw, 56px);
+      border-radius: clamp(4px, 0.8vw, 10px);
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(65, 54, 100, 0.5), transparent 65%),
+        linear-gradient(180deg, #211d3b, #171329);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.9), inset 0 0 0 2px #06050b;
+    }
+    .screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.17) 0 1px, transparent 1px 3px);
+      opacity: 0.5;
+    }
+    .screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    }
+    .content { position: relative; z-index: 1; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: clamp(24px, 5vw, 46px);
+      color: var(--gold);
+      text-align: left;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: clamp(13px, 2.5vw, 22px);
+      letter-spacing: 0.04em;
+      text-shadow: 2px 2px 0 #2a1820;
+    }
+    .signal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--red);
+      font-family: var(--block);
+      font-size: clamp(6px, 0.85vw, 9px);
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      animation: blink 2.2s steps(2, end) infinite;
+    }
+    .kicker {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--teal);
+      font-family: var(--block);
+      font-size: clamp(6px, 1vw, 10px);
+      letter-spacing: 0.24em;
+    }
+    h1 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(76px, 18vw, 168px);
+      font-weight: 700;
+      line-height: 0.82;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0.06em 0.06em 0 #7a3e28,
+        0.12em 0.12em 0 #2a1220,
+        0 0 40px rgba(244, 201, 126, 0.18);
+    }
+    h2 {
+      margin: clamp(16px, 3vw, 26px) 0 0;
+      color: var(--cream);
+      font-size: clamp(20px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-shadow: 2px 2px 0 #1a1026;
+    }
+    p {
+      max-width: 34em;
+      margin: 12px auto 0;
+      color: var(--muted);
+      font-size: clamp(13px, 1.9vw, 20px);
+      line-height: 1.35;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: clamp(24px, 4vw, 36px);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0.55em 1.1em;
+      border: 1px solid #ffe3ab;
+      background: linear-gradient(180deg, #f7d693, #d9a65c 55%, #b97e38);
+      color: #2b1b09;
+      font-family: var(--pixel);
+      font-size: clamp(13px, 1.6vw, 17px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 0 #4f3014;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 #4f3014; }
+    .btn--ghost {
+      border-color: #6b5a8f;
+      background: linear-gradient(180deg, #3a3054, #241c37);
+      color: var(--gold);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #0a0813;
+    }
+    .hint {
+      margin-top: 22px;
+      color: #9188a7;
+      font-size: clamp(11px, 1.3vw, 14px);
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 0.1em 0.35em;
+      border: 1px solid #6b5a8f;
+      border-bottom-width: 2px;
+      background: #211b38;
+      color: var(--cream);
+      font-family: var(--pixel);
+      font-size: 0.9em;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .led { animation: none; opacity: 0.8; }
+    }
+    @media (max-width: 520px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .signal { align-self: flex-end; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="monitor">
+    <div class="bezel">
+      <section class="screen" aria-labelledby="error-title">
+        <div class="content">
+          <div class="topbar">
+            <span class="brand">GAME QUEST STORE</span>
+            <span class="signal"><span class="led" aria-hidden="true"></span> NO SIGNAL</span>
+          </div>
+          <span class="kicker">CRT-OS 404 · CARTUCHO NO ENCONTRADO</span>
+          <h1>404</h1>
+          <h2 id="error-title">SEÑAL PERDIDA</h2>
+          <p>El cartucho que buscas no está en esta estantería. Vuelve al panel o revisa la tienda.</p>
+          <div class="actions">
+            <a class="btn" href="/dashboardRetro/#/dashboard">VOLVER AL DASHBOARD</a>
+            <a class="btn btn--ghost" href="/dashboardRetro/#/tienda">IR A LA TIENDA</a>
+          </div>
+          <p class="hint">También puedes pulsar <kbd>POWER</kbd> en el monitor y empezar de nuevo.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

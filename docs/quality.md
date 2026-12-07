@@ -40,6 +40,8 @@ Cada captura registra `innerWidth`, `docScrollWidth`, `#app`, `#screen` y `#view
 - Se fijó la tabla de clientes con `table-layout: fixed` y cabeceras de dos líneas.
 - Se redujo la altura del gráfico de registros y se retiró la nota redundante para que el dashboard quepa a 1366×768.
 - Se mantiene el scroll interno en vistas largas; el contenido nunca se recorta horizontalmente.
+- Se añadió una página `404.html` retro para GitHub Pages, metadatos Open Graph/Twitter y un workflow de release con ZIP + SHA-256.
+- La demo pública se verificó en `https://manuelfullstackdev-cmyk.github.io/dashboardRetro/` con captura real.
 
 ## 3. Pruebas automatizadas
 

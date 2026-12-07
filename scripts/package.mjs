@@ -11,6 +11,8 @@ const outputPath = join(outputDir, outputName);
 
 const includes = [
   'index.html',
+  '404.html',
+  '.nojekyll',
   'assets',
   'dist/js',
   'docs',
@@ -23,8 +25,10 @@ const includes = [
   '.gitignore',
   '.nvmrc',
   'AGENTS.md',
+  'AGENT_EVALS.md',
   'CHANGELOG.md',
   'LICENSE',
+  'LICENSES.md',
   'README.md',
   'SECURITY.md',
   'THIRD-PARTY-NOTICES.md',

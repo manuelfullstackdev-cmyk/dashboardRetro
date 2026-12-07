@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Documentation
+        run: npm run docs:check
+
+      - name: Build and tests
+        run: npm test
+
+      - name: Package handoff
+        run: npm run package
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Game Quest Store ${{ github.ref_name }}
+          body: |
+            Demo en vivo: https://manuelfullstackdev-cmyk.github.io/dashboardRetro/
+            Página 404: https://manuelfullstackdev-cmyk.github.io/dashboardRetro/404.html
+
+            Incluye el ZIP del template y su SHA-256.
+            Stack: Bootstrap 5, TypeScript estricto, datos demo y GitHub Pages.
+          files: |
+            dist/*.zip
+            dist/*.sha256
+          fail_on_unmatched_files: true
